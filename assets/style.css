@@ -1263,33 +1263,21 @@ details.fold-card > summary:hover { color: var(--accent); }
 
 .map-count-pill {
   position: absolute;
-  transform: translate(-50%, calc(-100% - 11px));
-  padding: 5px 12px;
+  left: 12px;
+  bottom: 10px;
+  padding: 5px 13px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-  box-shadow: 0 4px 14px rgba(26, 25, 23, 0.08);
+  box-shadow: 0 3px 12px rgba(26, 25, 23, 0.06);
   white-space: nowrap;
   z-index: 2;
 }
 
 [data-theme="dark"] .map-count-pill {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
-}
-
-.map-count-pill::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 8px;
-  height: 8px;
-  background: var(--bg);
-  border-right: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
-  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
 }
 
 .map-count-pill .visitor-stat {
@@ -1301,7 +1289,7 @@ details.fold-card > summary:hover { color: var(--accent); }
 
 .map-count-pill .visitor-stat strong {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -1314,11 +1302,9 @@ details.fold-card > summary:hover { color: var(--accent); }
     padding: 10px 8px;
   }
   .map-count-pill {
-    padding: 3px 9px;
-    transform: translate(-62%, calc(-100% - 9px));
-  }
-  .map-count-pill::after {
-    left: 62%;
+    left: 6px;
+    bottom: 6px;
+    padding: 3px 10px;
   }
   .map-count-pill .visitor-stat {
     font-size: 11.5px;
@@ -1367,7 +1353,17 @@ details.fold-card > summary:hover { color: var(--accent); }
 
 .visitor-world-svg .map-hub-dot {
   fill: var(--accent);
-  opacity: 0.42;
+  opacity: 0.62;
+}
+
+.visitor-world-svg .map-hub-dot-strong {
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+.visitor-world-svg .map-hub-halo {
+  fill: var(--accent);
+  opacity: 0.16;
 }
 
 .visitor-world-svg .map-beacon-core {

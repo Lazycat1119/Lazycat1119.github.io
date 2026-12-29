@@ -1,6 +1,6 @@
 /* ============================================================================
    Visitor Counter (Vercount) + Editorial Robinson World Map
-   Displays total visits on a clean map beacon (with optional MapMyVisitors / ClustrMaps)
+   Places total visits badge in bottom-left; supports MapMyVisitors / ClustrMaps
    ============================================================================ */
 (function () {
   "use strict";
@@ -29,18 +29,37 @@
     return [Number(x.toFixed(1)), Number(y.toFixed(1))];
   }
 
-  const AMBIENT_HUBS = [
-    [-122.42, 37.77],
-    [-74.01, 40.71],
-    [-0.13, 51.51],
-    [8.54, 47.37],
-    [103.82, 1.35],
-    [139.69, 35.69],
-    [151.21, -33.87],
+  // [lon, lat, tier] — tier 2: primary pulsing hub, tier 1: medium halo, tier 0: crisp dot
+  const MAP_POINTS = [
+    // East & Southeast Asia
+    [116.40, 39.90, 2],
+    [121.47, 31.23, 1],
+    [114.17, 22.32, 1],
+    [104.06, 30.67, 0],
+    [139.69, 35.69, 1],
+    [126.98, 37.57, 0],
+    [103.82, 1.35, 1],
+    [77.21, 28.61, 0],
+    // North America
+    [-122.42, 37.77, 2],
+    [-122.33, 47.61, 0],
+    [-74.01, 40.71, 1],
+    [-71.06, 42.36, 0],
+    [-79.38, 43.65, 0],
+    [-87.63, 41.88, 0],
+    [-97.74, 30.27, 0],
+    // Europe
+    [-0.13, 51.51, 2],
+    [2.35, 48.86, 0],
+    [8.54, 47.37, 1],
+    [13.40, 52.52, 0],
+    [4.90, 52.37, 0],
+    [18.07, 59.33, 0],
+    // Oceania & South America
+    [151.21, -33.87, 1],
+    [144.96, -37.81, 0],
+    [-46.63, -23.55, 0],
   ];
-
-  // Subtle focal dot in East Asia (clean visual balance, no IP/location text shown)
-  const FOCAL_COORD = [114.0, 32.0];
 
   const isLocal =
     window.location.hostname === "127.0.0.1" ||
@@ -89,36 +108,44 @@
       return;
     }
 
-    const [vx, vy] = projectRobinson(FOCAL_COORD[0], FOCAL_COORD[1]);
-    const leftPct = ((vx / 840) * 100).toFixed(2);
-    const topPct = ((vy / 390) * 100).toFixed(2);
-
-    const hubDots = AMBIENT_HUBS.map(([lon, lat]) => {
-      const [hx, hy] = projectRobinson(lon, lat);
-      return `<circle cx="${hx}" cy="${hy}" r="2.2" class="map-hub-dot"/>`;
+    let pulseIdx = 0;
+    const dotsSvg = MAP_POINTS.map(([lon, lat, tier]) => {
+      const [px, py] = projectRobinson(lon, lat);
+      if (tier === 2) {
+        const delay = (pulseIdx++ * 0.85).toFixed(2);
+        return (
+          `<circle cx="${px}" cy="${py}" r="11" class="map-beacon-ring" style="animation-delay:${delay}s"/>` +
+          `<circle cx="${px}" cy="${py}" r="6" class="map-beacon-halo"/>` +
+          `<circle cx="${px}" cy="${py}" r="3.1" class="map-beacon-core"/>`
+        );
+      }
+      if (tier === 1) {
+        return (
+          `<circle cx="${px}" cy="${py}" r="5.2" class="map-hub-halo"/>` +
+          `<circle cx="${px}" cy="${py}" r="2.6" class="map-hub-dot-strong"/>`
+        );
+      }
+      return `<circle cx="${px}" cy="${py}" r="2.1" class="map-hub-dot"/>`;
     }).join("");
 
     slot.innerHTML = `
       <div class="visitor-map-card">
         <div class="visitor-map-stage">
-          <svg class="visitor-world-svg" viewBox="0 0 840 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="World visitor map">
+          <svg class="visitor-world-svg" viewBox="0 0 840 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Global visitor map">
             <path d="${WORLD_OUTLINE_D}" class="map-ocean"/>
             <path d="${WORLD_GRATICULE_D}" class="map-graticule"/>
             <path d="${WORLD_LAND_D}" class="map-land"/>
             <path d="${WORLD_OUTLINE_D}" class="map-outline"/>
             <g aria-hidden="true">
-              ${hubDots}
-              <circle cx="${vx}" cy="${vy}" r="13" class="map-beacon-ring"/>
-              <circle cx="${vx}" cy="${vy}" r="7" class="map-beacon-halo"/>
-              <circle cx="${vx}" cy="${vy}" r="3.6" class="map-beacon-core"/>
+              ${dotsSvg}
             </g>
           </svg>
-          <div class="map-count-pill" style="left: ${leftPct}%; top: ${topPct}%;"></div>
+          <div class="map-count-pill"></div>
         </div>
       </div>
     `;
 
-    // Move the live Vercount total-visits stat right onto the map beacon pill
+    // Place the live Vercount total-visits badge in the bottom-left corner of the map
     const panel = slot.closest(".visitor-panel");
     const statsRow = panel ? panel.querySelector(".visitor-stats-row") : null;
     const statEl = statsRow ? statsRow.querySelector(".visitor-stat") : null;
