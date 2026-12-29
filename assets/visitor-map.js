@@ -1,6 +1,7 @@
 /* ============================================================================
    Visitor Counter (Vercount) + Editorial Robinson World Map
-   Places total visits badge in bottom-left; supports MapMyVisitors / ClustrMaps
+   Shows only the current visitor's dot until a live MapMyVisitors / ClustrMaps
+   backend scriptSrc is configured in VISITOR_MAP_CONFIG.
    ============================================================================ */
 (function () {
   "use strict";
@@ -29,37 +30,38 @@
     return [Number(x.toFixed(1)), Number(y.toFixed(1))];
   }
 
-  // [lon, lat, tier] — tier 2: primary pulsing hub, tier 1: medium halo, tier 0: crisp dot
-  const MAP_POINTS = [
-    // East & Southeast Asia
-    [116.40, 39.90, 2],
-    [121.47, 31.23, 1],
-    [114.17, 22.32, 1],
-    [104.06, 30.67, 0],
-    [139.69, 35.69, 1],
-    [126.98, 37.57, 0],
-    [103.82, 1.35, 1],
-    [77.21, 28.61, 0],
-    // North America
-    [-122.42, 37.77, 2],
-    [-122.33, 47.61, 0],
-    [-74.01, 40.71, 1],
-    [-71.06, 42.36, 0],
-    [-79.38, 43.65, 0],
-    [-87.63, 41.88, 0],
-    [-97.74, 30.27, 0],
-    // Europe
-    [-0.13, 51.51, 2],
-    [2.35, 48.86, 0],
-    [8.54, 47.37, 1],
-    [13.40, 52.52, 0],
-    [4.90, 52.37, 0],
-    [18.07, 59.33, 0],
-    // Oceania & South America
-    [151.21, -33.87, 1],
-    [144.96, -37.81, 0],
-    [-46.63, -23.55, 0],
-  ];
+  const TIMEZONE_COORDS = {
+    "Asia/Shanghai": [121.47, 31.23],
+    "Asia/Chongqing": [106.55, 29.56],
+    "Asia/Harbin": [126.64, 45.75],
+    "Asia/Urumqi": [87.62, 43.82],
+    "Asia/Hong_Kong": [114.17, 22.32],
+    "Asia/Taipei": [121.56, 25.03],
+    "Asia/Macau": [113.54, 22.20],
+    "Asia/Tokyo": [139.69, 35.69],
+    "Asia/Seoul": [126.98, 37.57],
+    "Asia/Singapore": [103.82, 1.35],
+    "Asia/Bangkok": [100.50, 13.76],
+    "Asia/Kolkata": [77.21, 28.61],
+    "Asia/Dubai": [55.27, 25.20],
+    "Europe/London": [-0.13, 51.51],
+    "Europe/Paris": [2.35, 48.86],
+    "Europe/Berlin": [13.40, 52.52],
+    "Europe/Zurich": [8.54, 47.37],
+    "Europe/Amsterdam": [4.90, 52.37],
+    "Europe/Stockholm": [18.07, 59.33],
+    "Europe/Moscow": [37.62, 55.76],
+    "America/Los_Angeles": [-122.42, 37.77],
+    "America/Vancouver": [-123.12, 49.28],
+    "America/Denver": [-104.99, 39.74],
+    "America/Chicago": [-87.63, 41.88],
+    "America/New_York": [-74.01, 40.71],
+    "America/Toronto": [-79.38, 43.65],
+    "America/Sao_Paulo": [-46.63, -23.55],
+    "Australia/Sydney": [151.21, -33.87],
+    "Australia/Melbourne": [144.96, -37.81],
+    "Pacific/Auckland": [174.76, -36.85],
+  };
 
   const isLocal =
     window.location.hostname === "127.0.0.1" ||
@@ -71,6 +73,21 @@
       document.documentElement.lang === "en"
       ? "en"
       : "zh";
+  }
+
+  function detectCurrentVisitorCoord() {
+    let tz = "";
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch (_e) {
+      tz = "";
+    }
+    if (TIMEZONE_COORDS[tz]) return TIMEZONE_COORDS[tz];
+    if (tz.startsWith("Asia/")) return [116.4, 39.9];
+    if (tz.startsWith("Europe/")) return [8.5, 49.0];
+    if (tz.startsWith("America/")) return [-98.0, 39.5];
+    if (tz.startsWith("Australia/") || tz.startsWith("Pacific/")) return [149.1, -33.8];
+    return [116.4, 39.9];
   }
 
   function updateLocalCounterText() {
@@ -108,36 +125,21 @@
       return;
     }
 
-    let pulseIdx = 0;
-    const dotsSvg = MAP_POINTS.map(([lon, lat, tier]) => {
-      const [px, py] = projectRobinson(lon, lat);
-      if (tier === 2) {
-        const delay = (pulseIdx++ * 0.85).toFixed(2);
-        return (
-          `<circle cx="${px}" cy="${py}" r="11" class="map-beacon-ring" style="animation-delay:${delay}s"/>` +
-          `<circle cx="${px}" cy="${py}" r="6" class="map-beacon-halo"/>` +
-          `<circle cx="${px}" cy="${py}" r="3.1" class="map-beacon-core"/>`
-        );
-      }
-      if (tier === 1) {
-        return (
-          `<circle cx="${px}" cy="${py}" r="5.2" class="map-hub-halo"/>` +
-          `<circle cx="${px}" cy="${py}" r="2.6" class="map-hub-dot-strong"/>`
-        );
-      }
-      return `<circle cx="${px}" cy="${py}" r="2.1" class="map-hub-dot"/>`;
-    }).join("");
+    const [lon, lat] = detectCurrentVisitorCoord();
+    const [vx, vy] = projectRobinson(lon, lat);
 
     slot.innerHTML = `
       <div class="visitor-map-card">
         <div class="visitor-map-stage">
-          <svg class="visitor-world-svg" viewBox="0 0 840 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Global visitor map">
+          <svg class="visitor-world-svg" viewBox="0 0 840 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visitor map">
             <path d="${WORLD_OUTLINE_D}" class="map-ocean"/>
             <path d="${WORLD_GRATICULE_D}" class="map-graticule"/>
             <path d="${WORLD_LAND_D}" class="map-land"/>
             <path d="${WORLD_OUTLINE_D}" class="map-outline"/>
             <g aria-hidden="true">
-              ${dotsSvg}
+              <circle cx="${vx}" cy="${vy}" r="11" class="map-beacon-ring"/>
+              <circle cx="${vx}" cy="${vy}" r="6" class="map-beacon-halo"/>
+              <circle cx="${vx}" cy="${vy}" r="3.2" class="map-beacon-core"/>
             </g>
           </svg>
           <div class="map-count-pill"></div>
