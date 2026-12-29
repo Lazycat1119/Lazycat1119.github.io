@@ -4,9 +4,11 @@
   "use strict";
 
   const root = document.documentElement;
+  const safeGet = (k) => { try { return localStorage.getItem(k); } catch (_e) { return null; } };
+  const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_e) {} };
 
   // 1. Light / Dark Theme Toggle (persisted)
-  const savedTheme = localStorage.getItem("blog-theme");
+  const savedTheme = safeGet("blog-theme");
   if (savedTheme === "dark" || savedTheme === "light") {
     root.setAttribute("data-theme", savedTheme);
   }
@@ -24,7 +26,7 @@
     themeBtn.addEventListener("click", () => {
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
-      localStorage.setItem("blog-theme", next);
+      safeSet("blog-theme", next);
       syncThemeIcon();
     });
   }
@@ -37,7 +39,7 @@
     const normalized = lang === "en" ? "en" : "zh";
     root.setAttribute("data-lang", normalized);
     root.lang = normalized === "en" ? "en" : "zh-CN";
-    localStorage.setItem("blog-lang", normalized);
+    safeSet("blog-lang", normalized);
 
     if (langBtn) {
       langBtn.textContent = normalized === "en" ? "中文" : "EN";
@@ -75,12 +77,12 @@
     // Dedicated language page (e.g., posts/sharedraft/index.html vs posts/sharedraft/en/index.html)
     const pageLang = root.getAttribute("data-lang") || (root.lang === "en" ? "en" : "zh");
     root.setAttribute("data-lang", pageLang);
-    localStorage.setItem("blog-lang", pageLang);
+    safeSet("blog-lang", pageLang);
     if (langBtn) {
       langBtn.textContent = pageLang === "en" ? "中文" : "EN";
       langBtn.addEventListener("click", () => {
         const nextLang = pageLang === "en" ? "zh" : "en";
-        localStorage.setItem("blog-lang", nextLang);
+        safeSet("blog-lang", nextLang);
         const alt = langBtn.getAttribute("data-alt-url");
         if (alt) {
           window.location.href = alt + (window.location.hash || "");
@@ -89,7 +91,7 @@
     }
   } else {
     const qLang = new URLSearchParams(window.location.search).get("lang");
-    const initLang = qLang === "en" || qLang === "zh" ? qLang : (localStorage.getItem("blog-lang") || "zh");
+    const initLang = qLang === "en" || qLang === "zh" ? qLang : (safeGet("blog-lang") || "zh");
     applySiteLang(initLang);
     if (langBtn) {
       langBtn.addEventListener("click", () => {
