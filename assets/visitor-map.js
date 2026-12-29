@@ -8,7 +8,7 @@
 
   const VISITOR_MAP_CONFIG = {
     provider: "mapmyvisitors", // "mapmyvisitors" | "clustrmaps"
-    scriptSrc: "",
+    scriptSrc: "https://mapmyvisitors.com/map.js?d=INhi8lmzi-WFPc-5QAlxM1xOwngi_RC6xVI3MJnjgzM&cl=ffffff&w=a",
     scriptId: "mapmyvisitors",
   };
 
@@ -113,7 +113,7 @@
     const slot = document.getElementById("visitor-map-slot");
     if (!slot) return;
 
-    if (VISITOR_MAP_CONFIG.scriptSrc && VISITOR_MAP_CONFIG.scriptSrc.trim() !== "") {
+    if (!isLocal && VISITOR_MAP_CONFIG.scriptSrc && VISITOR_MAP_CONFIG.scriptSrc.trim() !== "") {
       slot.innerHTML = "";
       slot.classList.add("is-live");
       const s = document.createElement("script");
