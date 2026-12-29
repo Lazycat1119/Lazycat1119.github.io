@@ -155,7 +155,9 @@
       <div id="intro">
         <p>In practical speculative decoding deployments, whenever an upstream model changes—even if it is only quantized to FP8/INT4, updated with another round of post-training, or scaled from 4B to 27B—the default recipe is to train a new draft model from scratch. For parallel drafters such as DFlash, the standard official configuration uses roughly 800K target-generated trajectories trained for 6 epochs. For labs with modest compute or teams iterating quickly on fine-tuned models, that cost is steep: by the time a dedicated drafter finishes training, the target model has often moved on.</p>
 
-        <p>This bottleneck stems from treating every draft model as tightly bound to a single target LLM, so that each update to the target model requires training a new drafter from scratch to adapt to the new target. If an already trained drafter could instead be reused across target models—requiring only lightweight fine-tuning on a small number of samples—this recurring retraining cost would be fundamentally resolved. To examine whether a drafter can be reused across heterogeneous target LLMs, we start from three progressive hypotheses:</p>
+        <p>This bottleneck stems from treating every draft model as tightly bound to a single target LLM, so that each update to the target model requires training a new drafter from scratch to adapt to the new target. If an already trained drafter could instead be reused across target models—requiring only lightweight fine-tuning on a small number of samples—this recurring retraining cost would be fundamentally resolved.</p>
+
+        <p>Behind this idea lies a simple intuition: a drafter's ability to guess the next few tokens from local context is fundamentally a short-horizon local continuation skill, which should not depend on any single target model; what changes from one target LLM to another is largely the representation coordinate system in which its features live. Starting from this intuition, we unpack the question of cross-target drafter reuse into three progressive hypotheses:</p>
 
         <div class="hyp-block">
           <ol>
