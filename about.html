@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=10">
+  <link rel="stylesheet" href="assets/style.css?v=11">
 </head>
 <body data-title-zh="关于 Brock · Brock's Blog" data-title-en="About Brock · Brock's Blog">
   <header class="site-header">
@@ -42,6 +42,11 @@
         </a>
         <button id="lang-toggle" class="lang-btn" type="button" title="Switch language">EN</button>
         <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme"></button>
+        <span class="header-visit-pill" title="总访问量 / Total Visits">
+          <span class="visitor-live-dot" aria-hidden="true"></span>
+          <span class="visit-label"><span class="i18n-zh">总访问</span><span class="i18n-en">Visits</span></span>
+          <strong id="vercount_value_site_pv">…</strong>
+        </span>
       </div>
     </div>
   </header>
@@ -70,12 +75,6 @@
   </main>
 
   <footer class="site-footer">
-    <div class="visitor-panel">
-      <div class="visitor-stats-row">
-        <span class="visitor-stat"><span class="visitor-live-dot" aria-hidden="true"></span><span class="i18n-zh">总访客</span><span class="i18n-en">Total Visits</span> <strong id="vercount_value_site_pv">…</strong></span>
-      </div>
-      <div id="visitor-map-slot" class="visitor-map-slot"></div>
-    </div>
     <div class="footer-meta">
       <span>© 2026 Brock's Blog</span>
       <span>·</span>
@@ -87,7 +86,7 @@
     </div>
   </footer>
 
-  <script src="assets/visitor-map.js?v=9"></script>
+  <script src="assets/visitor-map.js?v=10"></script>
   <script src="assets/main.js?v=4"></script>
 </body>
 </html>
