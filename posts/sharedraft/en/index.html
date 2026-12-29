@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShareDraft: Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces · Brock's Blog</title>
+  <meta name="description" content="Reusing an existing 4B drafting core across heterogeneous target LLMs by adapting less than 10% of a native drafter's parameters with 2K–12K self-generated samples across quantization, post-training, scales (4B–397B), architectures, families, and DFlash / EAGLE-3 / DSpark.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ShareDraft: Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces">
+  <meta property="og:description" content="Adapting a single 4B drafting core across quantization, post-training, scales up to 397B, MoE, hybrid linear attention, cross-family models, and three drafter frameworks.">
+  <meta property="og:url" content="https://lazycat1119.github.io/posts/sharedraft/en/">
+  <meta property="og:image" content="https://lazycat1119.github.io/assets/figures/fig1_hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="Brock's Blog RSS" href="../../../feed.xml">
+  <link rel="alternate" hreflang="zh-CN" href="https://lazycat1119.github.io/posts/sharedraft/">
+  <script>
+    (function(){
+      var t=localStorage.getItem('blog-theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+      localStorage.setItem('blog-lang','en');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../../assets/style.css?v=6">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="../../../index.html">
+        <span class="brand-mark">B</span>
+        <span>Brock's Blog</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../../index.html" class="active">Posts</a>
+        <a href="../../../archive.html">Archive</a>
+        <a href="../../../about.html">About</a>
+      </nav>
+      <div class="header-utils">
+        <a class="icon-btn" href="https://github.com/Lazycat1119" target="_blank" rel="noopener" title="GitHub (@Lazycat1119)" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.7 5.39-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+        <a class="icon-btn" href="../../../feed.xml" target="_blank" rel="noopener" title="RSS Feed" aria-label="RSS Feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2" fill="currentColor"/></svg>
+        </a>
+        <button id="lang-toggle" class="lang-btn" type="button" data-alt-url="../index.html" title="切换到中文">中文</button>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme"></button>
+      </div>
+    </div>
+    <div id="reading-progress" class="reading-progress"></div>
+  </header>
+
+  <section class="post-header-band">
+    <div class="post-header-inner">
+      <h1 class="post-title">ShareDraft: Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces</h1>
+      <p class="post-subtitle">Do speculative drafters really need to be trained from scratch for every new target LLM?</p>
+      <div class="byline-bar">
+        <div class="byline-col">
+          <span class="byline-label">Published</span>
+          <span class="byline-value">2026-12-28</span>
+        </div>
+        <div class="byline-col">
+          <span class="byline-label">Reading Time</span>
+          <span class="byline-value">~18 min</span>
+        </div>
+        <div class="byline-col">
+          <span class="byline-label">Views</span>
+          <span class="byline-value"><span id="vercount_value_page_pv">…</span></span>
+        </div>
+      </div>
+      <div class="byline-links">
+        <a class="action-pill" href="https://github.com/Lazycat1119/ShareDraft" target="_blank" rel="noopener">GitHub Code ↗</a>
+        <span class="action-pill is-placeholder" aria-disabled="true">arXiv Paper (Coming Soon)</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="article-grid">
+    <aside class="toc-rail" aria-label="Table of Contents">
+      <div class="toc-title">Contents</div>
+      <ul class="toc-list">
+        <li class="toc-item open">
+          <a href="#intro"><span class="toc-num">0</span><span>Problem &amp; Hypotheses</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#theory"><span class="toc-num">1</span><span>Theoretical Analysis</span></a>
+          <ul class="toc-sub">
+            <li><a href="#sec-1-1">1.1 Error Decomposition</a></li>
+            <li><a href="#sec-1-2">1.2 Linear Alignment &amp; Bias</a></li>
+          </ul>
+        </li>
+        <li class="toc-item">
+          <a href="#method"><span class="toc-num">2</span><span>Method</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#setup"><span class="toc-num">3</span><span>Experimental Setup</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#results"><span class="toc-num">4</span><span>Main Results</span></a>
+          <ul class="toc-sub">
+            <li><a href="#sec-4-1">4.1 Official Overview</a></li>
+            <li><a href="#sec-4-2">4.2 Quantization</a></li>
+            <li><a href="#sec-4-3">4.3 Post-Training Variants</a></li>
+            <li><a href="#sec-4-4">4.4 Model Scale &amp; Batching</a></li>
+            <li><a href="#sec-4-5">4.5 Cross-Arch &amp; Family</a></li>
+            <li><a href="#sec-4-6">4.6 EAGLE-3 &amp; DSpark</a></li>
+          </ul>
+        </li>
+        <li class="toc-item">
+          <a href="#ablation"><span class="toc-num">5</span><span>Ablations &amp; Causality</span></a>
+          <ul class="toc-sub">
+            <li><a href="#sec-5-1">5.1 Ablation Study</a></li>
+            <li><a href="#sec-5-2">5.2 Mechanism &amp; Boundaries</a></li>
+          </ul>
+        </li>
+        <li class="toc-item">
+          <a href="#shared-deploy"><span class="toc-num">6</span><span>Overhead &amp; Shared Serving</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#related"><span class="toc-num">7</span><span>Related Work</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#conclusion"><span class="toc-num">8</span><span>Summary &amp; Limitations</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#appendix"><span class="toc-num">A</span><span>Appendix</span></a>
+        </li>
+      </ul>
+    </aside>
+
+    <article class="post-body">
+      <details class="mobile-toc">
+        <summary>Contents</summary>
+        <ul>
+          <li><a href="#intro">0. Problem &amp; Hypotheses</a></li>
+          <li><a href="#theory">1. Theoretical Analysis</a></li>
+          <li><a href="#method">2. Method</a></li>
+          <li><a href="#setup">3. Experimental Setup</a></li>
+          <li><a href="#results">4. Main Results</a></li>
+          <li><a href="#ablation">5. Ablations &amp; Causality</a></li>
+          <li><a href="#shared-deploy">6. Overhead &amp; Shared Serving</a></li>
+          <li><a href="#related">7. Related Work</a></li>
+          <li><a href="#conclusion">8. Summary &amp; Limitations</a></li>
+          <li><a href="#appendix">Appendix A. Extended Results</a></li>
+        </ul>
+      </details>
+
+      <div id="intro">
+        <p>In practical speculative decoding deployments, whenever an upstream model changes—even if it is only quantized to FP8/INT4, updated with another round of post-training, or scaled from 4B to 27B—the default recipe is to train a new draft model from scratch. For parallel drafters such as DFlash, the standard official configuration uses roughly 800K target-generated trajectories trained for 6 epochs. For labs with modest compute or teams iterating quickly on fine-tuned models, that cost is steep: by the time a dedicated drafter finishes training, the target model has often moved on.</p>
+
+        <p>To investigate whether a trained drafter can be reused across heterogeneous target LLMs, we start from three progressive hypotheses:</p>
+
+        <div class="hyp-block">
+          <ol>
+            <li><strong>Functional Separation</strong>: A hidden-state-conditioned drafter performs two relatively distinct jobs—<em>coordinate conversion</em> (mapping the target's token embeddings and multi-layer hidden states into the drafter's space, and projecting back to the target's <code>lm_head</code>) and <em>local continuation</em> (predicting the next $B$ tokens conditioned on local context, i.e., short-horizon local Markov modeling).</li>
+            <li><strong>Modular Division</strong>: Building on functional separation, these two jobs are carried by separate parameter groups in the network—peripheral input, context, and output linear projections handle coordinate conversion, while the middle attention and feed-forward layers perform local continuation.</li>
+            <li><strong>Reusable Local Continuation</strong>: Short-horizon conditional continuation is largely reusable across different target LLMs, spanning quantization formats, post-training versions, parameter scales, and even architectures or model families. Combined with the first two hypotheses, if local continuation transfers across targets and resides in the middle layers, then the middle-layer weights themselves become reusable—adapting to a new target primarily requires re-aligning the peripheral linear interfaces.</li>
+          </ol>
+        </div>
+
+        <p>Motivated by these three hypotheses, we propose <strong>ShareDraft</strong>: we directly reuse the middle layers of an existing 4B drafter, attach three bias-free linear interfaces with simple closed-form initialization, and update less than <strong>10%</strong> of a native drafter's parameters using <strong>2K–12K target self-generated samples</strong> (0.40%–1.60% of the official 800K training budget by sample passes)<span class="sidenote-ref" data-note="1">[1]</span>. To test whether these hypotheses hold and map their boundaries, we design a progressive cross-target evaluation suite—from quantization and post-training shifts, to parameter scales (8B/9B/27B/70B/397B), cross-architecture and cross-family transfer, and across three drafter frameworks (DFlash, EAGLE-3, and DSpark)—paired with causal controls including random-core replacement, disagreement-step steering, and gradual core unfreezing.</p>
+
+        <p>Our experiments largely corroborate all three hypotheses: across all transfer axes and all three frameworks, aligning only the peripheral linear interfaces consistently recovers near-native speculative speedups, with most of the gain coming from core reuse itself. The boundaries are equally clear: under matching attention mechanisms, keeping the middle core frozen often outperforms full fine-tuning at the same budget, whereas under cross-attention or cross-family shifts, selectively unfreezing core layers further closes the remaining gap. Looking forward, speculative drafters may not always need to be retrained from scratch for every new release—lightweight interface adaptation on top of a few reusable drafting cores offers a low-cost path to keep up with fast-moving target LLMs. On the serving side, reusing a compact core even surpasses official native throughput on 27B under multi-request batching, and naturally supports mounting multiple target models on a single shared core to cut draft VRAM.</p>
+
+        <div id="note-1" class="sidenote-inline">
+          Standard 2K setting: 2,048 unique trajectories (0.26% of 800K), fixed 600 steps (eff_bs = 32), totaling 19,200 sample passes (0.40% of the official 4.8M passes, i.e., 1/250). Scaled 12K setting on 27B: 11,997 trajectories, 2,400 steps, 76,800 sample passes (1.60% of official).
+        </div>
+
+        <figure class="post-figure hero-figure">
+          <div class="figure-frame">
+            <span class="zoom-hint">Click to zoom</span>
+            <img src="../../../assets/figures/fig1_hero.jpg" alt="ShareDraft overview">
+          </div>
+          <figcaption><strong>Figure 1. ShareDraft framework and four transfer dimensions.</strong> (a) A drafter is factored into a reusable local drafting core wrapped by three bias-free linear interfaces (<code>emb_proj</code>, <code>fc</code>, <code>out_proj</code>), directly reusing the target LLM's native <code>embed_tokens</code> and <code>lm_head</code>; (b) one shared core plugs in with 0 steps for quantization, or adapts with small target-generated data across post-training, model scale, and cross-architecture/family shifts.</figcaption>
+        </figure>
+      </div>
+
+      <!-- ==================== SECTION 1 ==================== -->
+      <h2 id="theory"><span class="sec-no">1</span>Theoretical Analysis</h2>
+
+      <p>Following the first two hypotheses, let $y_t$ be the current token at position $t$, $s_t$ be the concatenated multi-layer hidden states extracted from the target LLM, and $H_T$ be the target's language modeling head. The drafter's conditional distribution can be written as</p>
+
+      <div class="math-display">
+        $$q(y_{t+1:t+B} \mid s_t, y_t) = \mathrm{Softmax}\!\left(H_T A_{\mathrm{out}}\, f_S\big(A_{\mathrm{ctx}}(s_t),\, A_{\mathrm{emb}}(y_t)\big)\right) \tag{1}$$
+      </div>
+
+      <p>where $f_S$ denotes the frozen middle layers reused directly from a source drafter, and $A = (A_{\mathrm{emb}}, A_{\mathrm{ctx}}, A_{\mathrm{out}})$ are three bias-free linear matrices tailored to the target LLM.</p>
+
+      <h3 id="sec-1-1"><span class="sec-no">1.1</span>Error Decomposition</h3>
+
+      <p>Let $(f^*, A^*)$ be the optimal drafter attainable by training from scratch on target $T$, let $A_S^*$ be the theoretically optimal peripheral interfaces when $f_S$ is held fixed, and let $\hat{A}$ be the interfaces learned in practice. Adding and subtracting $L(f_S, A_S^*)$ yields an exact, approximation-free identity:</p>
+
+      <div class="math-display">
+        $$L(f_S, \hat{A}) - L(f^*, A^*) = \underbrace{\big[L(f_S, A_S^*) - L(f^*, A^*)\big]}_{\Delta_{\mathrm{op}}} + \underbrace{\big[L(f_S, \hat{A}) - L(f_S, A_S^*)\big]}_{\Delta_{\mathrm{iface}}} \tag{2}$$
+      </div>
+
+      <p>Here $\Delta_{\mathrm{op}}$ captures the intrinsic operator mismatch of the reused core—how far $f_S$ lags behind $f^*$ even under ideal interfaces. Because a drafter only performs short-horizon conditional continuation, whenever source and target share similar local drafting dynamics after coordinate alignment (e.g., quantization, same-attention scaling, or Dense-to-MoE with matching attention), $\Delta_{\mathrm{op}} \approx 0$. Keeping the core frozen sacrifices virtually no ceiling while protecting its pretrained prior from low-data drift. Conversely, when the underlying attention mechanism changes (Full Attention to Hybrid Linear) or across independent model families and vocabularies, $\Delta_{\mathrm{op}} > 0$, in which case selectively unfreezing core layers or adding light LoRA provides a predictable additional gain. Meanwhile, $\Delta_{\mathrm{iface}}$ measures interface estimation error, which explodes under random initialization or pure offline feature regression.</p>
+
+      <h3 id="sec-1-2"><span class="sec-no">1.2</span>Linear Alignment and Feature Regression Bias</h3>
+
+      <p>Linear identifiability results for autoregressive models (Roeder et al., ICML 2021; Park et al., ICML 2024) imply an approximately linear correspondence between hidden spaces across models sharing overlapping vocabularies. Accounting for token-frequency heteroscedasticity in the unembedding matrix (Bangachev et al., 2026)<span class="sidenote-ref" data-note="2">[2]</span>, the output projection must be solved along the adjoint direction $H_T A_{\mathrm{out}} \approx H_S$ (not the reversed transpose) via frequency-weighted generalized least squares (GLS).</p>
+
+      <div id="note-2" class="sidenote-inline">
+        Under the softmax $GL(d)$ symmetry $(H \mapsto HR,\; \psi \mapsto R^{-1}\psi)$, the output interface solves $H_T A_{\mathrm{out}} \approx H_S$. Reversing the transpose direction ($H_T^\top$) sharply degrades or collapses 0-step acceptance length (Table 9).
+      </div>
+
+      <p>Moreover, fitting the context matrix purely by offline paired feature regression between source $S$ and target $T$ without target output supervision incurs a systematic bias relative to the target-optimal projection:</p>
+
+      <div class="math-display">
+        $$\hat{A}_{\mathrm{ctx}}^{\mathrm{pair}} - A_{\mathrm{ctx}}^{T} = \mathbb{E}\big[(c_S - c_T)\,\phi_T^\top\big]\,\Sigma_{\phi_T}^{-1} \tag{3}$$
+      </div>
+
+      <p>Whenever the target LLM $T$ behaves differently from the smaller source model $S$ ($c_S \neq c_T$, e.g., after heavy RL post-training or major scaling), pure feature regression pulls predictions back toward the source model. We therefore use the closed-form solution strictly as a 0-step initialization to drive down $\Delta_{\mathrm{iface}}$, followed by lightweight end-to-end interface fine-tuning on target self-generated trajectories to remove the $(c_S - c_T)$ bias.</p>
+
+      <!-- ==================== SECTION 2 ==================== -->
+      <h2 id="method"><span class="sec-no">2</span>Method</h2>
+
+      <p>The adaptation pipeline runs in three clean steps without modifying any target LLM weights. First, we wrap the reused source core with three bias-free linear interfaces: input projection <code>emb_proj</code> ($d_T \to d_S$), context projection <code>fc</code> ($k d_T \to d_S$), and output projection <code>out_proj</code> ($d_S \to d_T$). Second, using 512 calibration prompts strictly disjoint from the training set, we initialize <code>emb_proj</code> and <code>fc</code> via document-level 80/20 cross-validated ridge regression and <code>out_proj</code> via frequency-weighted adjoint GLS. Because cross-scale or cross-architecture hidden-state norms can differ by an order of magnitude, we rescale <code>fc</code> by a single global scalar to match the source norm $\|\mathrm{fc}_{\mathrm{src}}\|_F$ before training (mathematically invariant before RMSNorm, yet essential to prevent AdamW norm blow-up). Third, keeping the middle-layer weights bit-for-bit identical (verified tensor-by-tensor at export), we update only the three linear interfaces and <code>hidden_norm</code> on small target-generated data; when $\Delta_{\mathrm{op}} > 0$ (cross-attention or cross-family), optional light core LoRA or unfreezing early core layers can be enabled on demand.</p>
+
+      <!-- ==================== SECTION 3 ==================== -->
+      <h2 id="setup"><span class="sec-no">3</span>Experimental Setup and Training Cost</h2>
+
+      <p>Both the calibration set and primary training set (DS1) are sampled from public datasets <code>Open-PerfectBlend</code> and <code>UltraChat-200k</code> after strict decontamination against all evaluation suites (exact match, 13-gram, and code function-name filtering). The first 512 prompts are reserved exclusively for closed-form initialization (0% overlap with training); remaining prompts are answered via greedy decoding by each target LLM (50% thinking / 50% non-thinking for hybrid reasoning models). To rule out corpus-specific artifacts, we also construct a completely disjoint second dataset DS2 (<code>OpenThoughts + CodeAlpaca</code>) for validation. Notably, all experiments rely solely on these public open-source prompts rather than proprietary high-quality internal corpora, yet still approach many official native drafters in the comparisons below.</p>
+
+      <p>Training hyperparameters follow public DFlash / SpecForge conventions: <code>max_length = 4096</code>, <code>num_anchors = 512</code>, <code>block_size = 16</code> (10 for Llama source, 7 for DSpark), <code>eff_bs = 32</code>, peak LR <code>6e-4</code>, cosine schedule (4% warmup), AdamW ($\beta_2 = 0.95$). Main tables use pure <code>D-PACE</code> loss ($\alpha = 0.5, \gamma = 7.0$), and Section 5 provides a full no-D-PACE attribution back to standard cross-entropy (CE). All reused source cores, target models, and official native baselines use public community checkpoints (see <a href="#appendix">Appendix Table A6</a> for the complete checkpoint inventory).</p>
+
+      <p>All live evaluations run on SGLang + H200 with long generation settings (<code>max_new_tokens = 4096</code>, <code>context_length = 8192</code>), reporting mean acceptance length $\tau$ and real wall-clock throughput TPS (<code>τ / TPS</code>) at <code>BS = 1</code>, plus multi-concurrency throughput at <code>BS = 1 / 4 / 8 / 16</code> on a fixed set of 32 GSM8K prompts. Main tables enforce strict symmetry across the 3-task suite (GSM8K 80, HumanEval 64, MT-Bench 40×2) at the 2K budget; full 6-task benchmarks (GSM8K 160, MATH-500 100, HumanEval 164, MBPP 100, MT-Bench 80×2, AlpacaEval 100) and 12K / ultra-large extensions appear in Table 6 and Appendix A.</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 1. Training data and compute budget vs. official DFlash configuration</strong> (800K samples × 6 epochs = 4.8M sample passes).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">Regime</th>
+                <th>Unique Trajectories</th>
+                <th>% of 800K</th>
+                <th>Steps · Sample Passes</th>
+                <th>% of 4.8M</th>
+                <th>Total Tokens</th>
+                <th>2×H200 End-to-End Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="l"><strong>Standard 2K</strong></td>
+                <td>2,048</td><td>0.26%</td><td>600 steps · 19,200</td><td><strong>0.40%</strong> (1/250)</td><td>~32.7M</td><td>~1.2h (~35m train)</td>
+              </tr>
+              <tr class="sd">
+                <td class="l">Scaled 12K (27B)</td>
+                <td>11,997</td><td>1.50%</td><td>2,400 steps · 76,800</td><td>1.60% (1/62.5)</td><td>~130.9M</td><td>~5.6h (~2.4h train)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p>Fast convergence on minimal data follows directly from modular division. Training from scratch must learn long-tail local continuation rules inside multi-layer nonlinear attention across hundreds of thousands of trajectories; reusing the core leaves only three linear matrices to estimate, and 512-sample closed-form GLS already lands near the optimum so tens of millions of tokens suffice to align the target distribution. Even shrinking a scratch drafter to the exact same 582M size on 27B only reaches 2.53–2.82 at 2K, far below ShareDraft's 5.72–6.21.</p>
+
+      <!-- ==================== SECTION 4 ==================== -->
+      <h2 id="results"><span class="sec-no">4</span>Main Results</h2>
+
+      <p>To keep comparisons strictly symmetric, this section reports results across four transfer dimensions (quantization, post-training, model scale, cross-architecture &amp; cross-family) plus three drafter frameworks. Every main table matches data budget, benchmark subset, and baseline rows across groups; 12K scaling, 70B / 397B / 14B / 32B extensions, compositional reuse, and extra ablations are organized in collapsible Appendix A. Click any figure to zoom fullscreen.</p>
+
+      <h3 id="sec-4-1"><span class="sec-no">4.1</span>Official Baseline Overview</h3>
+
+      <p>Figure 2 gathers all 13 representative tasks that have publicly released official native drafters, explicitly marking each row's <strong>Source Drafter → Target LLM</strong> pair and architecture transition while comparing ShareDraft against same-budget scratch and official native drafters.</p>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">Click to zoom</span>
+          <img src="../../../assets/figures/fig2_overview.svg?v=3" alt="ShareDraft vs Official Native Drafters Overview">
+        </div>
+        <figcaption><strong>Figure 2. Symmetric overview of ShareDraft vs. official native drafters (Non-Thinking T = 0, SGLang + H200).</strong> All 13 rows carry verified official native baselines, explicitly annotating <strong>Source Drafter → Target LLM</strong> and attention/architecture shifts across quantization, model scale, cross-architecture (MoE / cross-attention / next-gen Qwen4), cross-family, and EAGLE-3.</figcaption>
+      </figure>
+
+      <h3 id="sec-4-2"><span class="sec-no">4.2</span>Quantization (0-Step Direct Plug-In)</h3>
+
+      <p>Communities typically release only BF16 drafters without training separate quantized versions. Table 2 evaluates plugging official BF16 drafters directly into FP8, AWQ-4bit, and GPTQ-Int4 targets with <strong>0 data and 0 training steps</strong> (3-task suite, TP = 1). Acceptance length barely drops while real throughput reaches 2.6×–2.9× bare target speed. Zero-step compositional reuse (plugging BF16-adapted cross-scale and cross-attention interfaces straight into quantized targets) appears in Appendix Table A1.</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 2. Quantization transfer: 0-step direct plug-in of BF16 drafters</strong> (3 tasks, TP = 1, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Target Model</th>
+                <th class="l" rowspan="2">Attachment</th>
+                <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                <th colspan="2" class="cmid"><span>Thinking</span></th>
+                <th rowspan="2">Speedup / vs. BF16 τ</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3-4B Series<span class="grp-sub">Full Attn · Source z-lab/Qwen3-4B-DFlash · Bare 253 / 247 / 248 / 243</span></td></tr>
+              <tr><td class="l ind">Qwen3-4B (BF16)</td><td class="l">Official BF16 Native</td><td>5.55 / 735</td><td>4.86 / 677</td><td>3.69 / 428</td><td>3.20 / 350</td><td>2.91× (ref)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3-4B-FP8</td><td class="l">0-step BF16 Plug-in</td><td>5.33 / 827</td><td>4.82 / 711</td><td>3.66 / 447</td><td>3.18 / 376</td><td>2.91× (96–99%)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3-4B-AWQ-4bit</td><td class="l">0-step BF16 Plug-in</td><td>5.15 / 834</td><td>4.57 / 707</td><td>3.75 / 464</td><td>3.20 / 379</td><td>2.81× (93–102%)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3-4B-GPTQ-Int4</td><td class="l">0-step BF16 Plug-in</td><td>4.97 / 789</td><td>4.56 / 684</td><td>3.75 / 441</td><td>3.19 / 367</td><td>2.64× (90–102%)</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3.5-4B Series<span class="grp-sub">Hybrid Linear · Source z-lab/Qwen3.5-4B-DFlash · Bare 265 / 255 / 259 / 251</span></td></tr>
+              <tr><td class="l ind">Qwen3.5-4B (BF16)</td><td class="l">Official BF16 Native</td><td>6.08 / 734</td><td>4.93 / 630</td><td>6.53 / 795</td><td>4.43 / 498</td><td>2.77× (ref)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3.5-4B-FP8</td><td class="l">0-step BF16 Plug-in</td><td>6.38 / 836</td><td>5.33 / 646</td><td>6.57 / 823</td><td>4.54 / 548</td><td>2.83× (101–108%)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3.5-4B-AWQ-4bit</td><td class="l">0-step BF16 Plug-in</td><td>6.00 / 823</td><td>4.69 / 638</td><td>6.54 / 830</td><td>4.46 / 551</td><td>2.64× (95–101%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="sec-4-3"><span class="sec-no">4.3</span>Post-Training Variants</h3>
+
+      <p>Starting from <code>Qwen3-4B-DFlash-b16</code> (Full Attention), Table 3 compares six symmetric baselines when transferring to the heavily RL post-trained <code>Thinking-2507</code> and updated <code>Instruct-2507</code> targets (2K data, 3 tasks). Heavy RL causes direct unaligned plug-in to drop to 2.09; 0-step closed-form GLS lifts it by +0.71 τ (already surpassing 2K scratch), and 2K interface adaptation reaches 3.60 / 373 TPS (97%–100% of full fine-tuning). On <code>Instruct-2507</code>, freezing the core reaches 4.33 / 693 TPS (2.81× bare), outperforming same-budget full fine-tuning at both temperatures.</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 3. Post-training version transfer</strong> (Source <code>Qwen3-4B-DFlash</code>, Full Attn, 2K data, 3 tasks, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Method</th>
+                <th rowspan="2">Data</th>
+                <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                <th colspan="2" class="cmid"><span>Thinking</span></th>
+                <th rowspan="2">vs. Bare (T = 0)</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3-4B-Thinking-2507<span class="grp-sub">Heavy RL Post-Training · Hybrid Thinking · TP = 2</span></td></tr>
+              <tr><td class="l ind">Bare Target</td><td>0</td><td>1.00 / 202</td><td>1.00 / 197</td><td>1.00 / 231</td><td>1.00 / 228</td><td>1.00×</td></tr>
+              <tr><td class="l ind">0-Step Direct Plug-in</td><td>0</td><td>2.09 / 239</td><td>1.98 / 210</td><td>2.09 / 238</td><td>2.01 / 208</td><td>1.18×</td></tr>
+              <tr><td class="l ind">0-Step Closed-Form GLS</td><td>0</td><td>2.79 / 315</td><td>2.62 / 264</td><td>2.80 / 315</td><td>2.66 / 275</td><td>1.56×</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2K</td><td>2.28 / 246</td><td>2.17 / 213</td><td>2.28 / 247</td><td>2.15 / 213</td><td>1.22×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>2K</td><td>3.60 / 373</td><td>3.25 / 310</td><td>3.60 / 369</td><td>3.31 / 320</td><td>1.85×</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>2K</td><td>3.71 / 382</td><td>3.33 / 311</td><td>3.72 / 387</td><td>3.30 / 311</td><td>1.89×</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3-4B-Instruct-2507<span class="nt-tag"> (No Thinking)</span><span class="grp-sub">Updated Instruct · TP = 1</span></td></tr>
+              <tr><td class="l ind">Bare Target</td><td>0</td><td>1.00 / 247</td><td>1.00 / 246</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>1.00×</td></tr>
+              <tr><td class="l ind">0-Step Direct Plug-in</td><td>0</td><td>3.27 / 600</td><td>3.18 / 554</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.43×</td></tr>
+              <tr><td class="l ind">0-Step Closed-Form GLS</td><td>0</td><td>3.87 / 619</td><td>3.59 / 590</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.51×</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2K</td><td>2.13 / 326</td><td>2.05 / 309</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>1.32×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>2K</td><td>4.33 / 693</td><td>3.93 / 680</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.81×</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>2K</td><td>4.20 / 551</td><td>3.90 / 475</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.23×</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">Note: <code>Qwen3-4B-Instruct-2507</code> does not support thinking mode (<em>No Thinking</em>); thinking columns are marked “—”.</div>
+      </div>
+
+      <h3 id="sec-4-4"><span class="sec-no">4.4</span>Model Scale and Multi-Concurrency Throughput</h3>
+
+      <p>Table 4a aligns four scale-transfer tracks that all have official native drafters at a uniform <strong>2K budget and 3-task evaluation</strong> (<code>4B → 8B</code>, <code>4B → 9B</code>, reverse shrink <code>9B → 4B</code>, and <code>4B → 27B</code>). Under matching attention types, 2K trajectories recover 86%–98% of official 800K native throughput, and keeping the core frozen beats same-budget full fine-tuning across every single metric on <code>9B</code>, <code>9B → 4B</code>, and <code>27B</code>. Figure 3 along with Tables 4b and 4c further present the full 4-cell data-scaling progression from 0 steps to 12K on <code>Qwen3.5-27B</code> and multi-concurrency throughput sweeps at <code>BS = 1 / 4 / 8 / 16</code> on both 27B and <code>Llama-3.3-70B</code>; extended results for 27B 12K (6 tasks), <code>Llama-3.3-70B</code>, <code>Qwen3.5-397B-FP8</code>, and <code>Qwen3-14B / 32B</code> appear in Appendix Table A2.<span class="sidenote-ref" data-note="3">[3]</span></p>
+
+      <div id="note-3" class="sidenote-inline">
+        Why multi-concurrency throughput surpasses the official 800K drafter: the reused 4B core (582M) has roughly 1/3 the parameters of the official 27B native drafter (1.6B). As concurrent batch size grows, lower draft latency translates directly into higher total throughput (+139 TPS at BS = 16).
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 4a. Model scale and reverse shrinking</strong> (same attention type, 2K data, 3 tasks, all with official baselines, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Method</th>
+                <th rowspan="2">Data</th>
+                <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                <th colspan="2" class="cmid"><span>Thinking</span></th>
+                <th rowspan="2">% Official TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3-8B<span class="grp-sub">Full Attn · Source Qwen3-4B · TP = 1 · Bare 180 / 178 / 169 / 169</span></td></tr>
+              <tr><td class="l ind">Official 800K Native</td><td>800K</td><td>5.24 / 588</td><td>4.55 / 512</td><td>3.41 / 316</td><td>3.11 / 283</td><td>100%</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2K</td><td>2.18 / 253</td><td>2.10 / 238</td><td>2.09 / 193</td><td>2.00 / 181</td><td>43%–64%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>2K</td><td>4.58 / 504</td><td>4.01 / 451</td><td>3.69 / 332</td><td>3.24 / 305</td><td>86%–108%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>2K</td><td>4.51 / 527</td><td>4.19 / 450</td><td>3.82 / 356</td><td>3.32 / 304</td><td>88%–113%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3.5-9B<span class="grp-sub">Hybrid Linear · Source Qwen3.5-4B · TP = 1 · Bare 181 / 176 / 179 / 176</span></td></tr>
+              <tr><td class="l ind">Official 800K Native</td><td>800K</td><td>6.82 / 659</td><td>6.10 / 584</td><td>6.55 / 619</td><td>4.84 / 447</td><td>100%</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2K</td><td>2.77 / 268</td><td>2.67 / 271</td><td>2.77 / 254</td><td>2.47 / 222</td><td>41%–50%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>2K</td><td>5.99 / 589</td><td>5.37 / 528</td><td>5.87 / 582</td><td>4.36 / 386</td><td>86%–94%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>2K</td><td>5.82 / 572</td><td>5.32 / 523</td><td>5.75 / 566</td><td>4.34 / 406</td><td>87%–91%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3.5-4B Reverse Shrink<span class="grp-sub">Hybrid Linear · Source Qwen3.5-9B → 4B · TP = 1 · Bare 265 / 255 / 259 / 251</span></td></tr>
+              <tr><td class="l ind">Official Native Ceiling</td><td>Native</td><td>6.08 / 734</td><td>4.93 / 630</td><td>6.53 / 795</td><td>4.43 / 498</td><td>100%</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2K</td><td>2.63 / 333</td><td>2.55 / 315</td><td>2.68 / 274</td><td>2.36 / 250</td><td>34%–50%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>2K</td><td>5.77 / 644</td><td>5.01 / 568</td><td>6.16 / 692</td><td>4.29 / 460</td><td>87%–92%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>2K</td><td>5.51 / 595</td><td>4.71 / 480</td><td>6.01 / 693</td><td>4.17 / 457</td><td>76%–92%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3.5-27B<span class="grp-sub">Hybrid Linear · Source Qwen3.5-4B (582M Core) · TP = 2 · Bare 94 / 91 / 94 / 92</span></td></tr>
+              <tr><td class="l ind">Official 800K Native (1.6B)</td><td>800K</td><td>6.18 / 339</td><td>5.68 / 316</td><td>6.65 / 365</td><td>5.13 / 275</td><td>100%</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2K</td><td>2.89 / 158</td><td>2.82 / 165</td><td>2.83 / 148</td><td>2.59 / 136</td><td>41%–52%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>2K</td><td>6.21 / 319</td><td>5.72 / 311</td><td>5.89 / 320</td><td>4.55 / 242</td><td>88%–98%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>2K</td><td>5.90 / 299</td><td>5.59 / 287</td><td>5.69 / 314</td><td>4.55 / 247</td><td>86%–91%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">Click to zoom</span>
+          <img src="../../../assets/figures/fig3_scaling_concurrency.svg?v=3" alt="Qwen3.5-27B Data Scaling and Multi-Concurrency Crossover">
+        </div>
+        <figcaption><strong>Figure 3. Data scaling and multi-concurrency throughput crossover on Qwen3.5-27B.</strong> (a) On the 3-task suite, 0-step GLS (3.25) already beats 2K scratch (2.89), 2K crosses the official 800K acceptance length (6.21 vs. 6.18), and 12K surpasses official on both metrics (6.57 / 341 vs. 6.18 / 339); (b) on 32 fixed GSM8K prompts, the 582M reused core overtakes official 800K at BS = 1 / 8 / 16 (reaching 3,312 vs. 3,173 TPS at BS = 16, +139 TPS).</figcaption>
+      </figure>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 4b. Data-scaling progression on <code>Qwen3.5-27B</code></strong> (reused 582M <code>Qwen3.5-4B-DFlash</code> core, frozen core, 3 tasks TP = 2, pure D-PACE, <code>τ / TPS</code>, matching Figure 3a).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Training Samples (% of 800K Official)</th>
+                <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                <th colspan="2" class="cmid"><span>Thinking</span></th>
+                <th rowspan="2">% Official TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="l">2K Same-Budget Scratch (Ref.)</td><td>2.89 / 158</td><td>2.82 / 165</td><td>2.83 / 148</td><td>2.59 / 136</td><td>41%–52%</td></tr>
+              <tr><td class="l">0-Step Closed-Form GLS (0%)</td><td>3.25 / 185</td><td>3.24 / 180</td><td>3.01 / 171</td><td>2.64 / 139</td><td>47%–57%</td></tr>
+              <tr><td class="l">256 Samples (0.03%)</td><td>5.50 / 289</td><td>5.22 / 274</td><td>5.27 / 295</td><td>4.39 / 217</td><td>79%–87%</td></tr>
+              <tr><td class="l">1K Samples (0.13%)</td><td>5.96 / 295</td><td>5.50 / 286</td><td>5.69 / 310</td><td>4.56 / 262</td><td>85%–95%</td></tr>
+              <tr><td class="l">2K Samples (0.26%)</td><td>6.21 / 319</td><td>5.72 / 311</td><td>5.89 / 320</td><td>4.55 / 242</td><td>88%–98%</td></tr>
+              <tr><td class="l">6K Samples (0.75%)</td><td>6.35 / 310</td><td>6.09 / 310</td><td>6.08 / 328</td><td>4.95 / 279</td><td>90%–101%</td></tr>
+              <tr class="sd"><td class="l">12K Samples (1.50%)</td><td>6.57 / 341</td><td>5.96 / 324</td><td>6.24 / 345</td><td>4.95 / 263</td><td>95%–103%</td></tr>
+              <tr><td class="l">Official 800K Native (1.6B)</td><td>6.18 / 339</td><td>5.68 / 316</td><td>6.65 / 365</td><td>5.13 / 275</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 4c. Multi-concurrency system throughput</strong> (32 fixed GSM8K prompts, <code>BS = 1 / 4 / 8 / 16</code>, TP = 2, <code>τ / total system TPS</code>, matching Figure 3b).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">Method &amp; Drafter</th>
+                <th>BS = 1</th>
+                <th>BS = 4</th>
+                <th>BS = 8</th>
+                <th>BS = 16</th>
+                <th class="l">Concurrency Takeaway</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-27B · Non-Thinking<span class="grp-sub">582M Reused Core vs. 1.6B Official 800K</span></td></tr>
+              <tr><td class="l ind">Bare Target</td><td>1.00 / 95</td><td>1.00 / 350</td><td>1.00 / 693</td><td>1.00 / 1,297</td><td class="l">1.00× baseline</td></tr>
+              <tr><td class="l ind">Official 800K Native (1.6B)</td><td>6.52 / 373</td><td>6.71 / 1,361</td><td>6.65 / 2,169</td><td>6.56 / 3,173</td><td class="l">100% official</td></tr>
+              <tr><td class="l ind">ShareDraft · 2K (582M Core)</td><td>6.42 / 364</td><td>5.78 / 1,078</td><td><strong>6.40 / 2,295</strong></td><td>6.33 / 3,157</td><td class="l">Beats at BS = 8, 99.5% at BS = 16</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft · 12K (582M Core)</td><td>6.82 / 382</td><td>6.82 / 1,295</td><td>6.68 / 2,290</td><td>6.69 / 3,312</td><td class="l">Beats official at BS = 1 / 8 / 16 (+139 TPS)</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-27B · Thinking<span class="grp-sub">582M Reused Core vs. 1.6B Official 800K</span></td></tr>
+              <tr><td class="l ind">Bare Target</td><td>1.00 / 96</td><td>1.00 / 357</td><td>1.00 / 687</td><td>1.00 / 1,295</td><td class="l">1.00× baseline</td></tr>
+              <tr><td class="l ind">Official 800K Native (1.6B)</td><td>4.32 / 256</td><td>4.37 / 910</td><td>4.36 / 1,566</td><td>4.54 / 2,273</td><td class="l">100% official</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft · 12K (582M Core)</td><td>3.81 / 224</td><td>3.91 / 835</td><td>3.89 / 1,452</td><td>3.85 / 1,940</td><td class="l">85%–93% official (1.50× bare)</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Llama-3.3-70B<span class="nt-tag"> (No Thinking)</span><span class="grp-sub">Source Llama-8B-DFlash (2K) vs. Official EAGLE-3 &amp; Standalone 1B</span></td></tr>
+              <tr><td class="l ind">Bare Target</td><td>1.00 / 42</td><td>1.00 / 153</td><td>1.00 / 308</td><td>1.00 / 522</td><td class="l">1.00× baseline</td></tr>
+              <tr><td class="l ind">Official Llama-3.3-70B-EAGLE3</td><td>2.33 / 80</td><td>2.47 / 311</td><td>2.37 / 556</td><td>2.33 / 718</td><td class="l">Official tree drafter ref.</td></tr>
+              <tr><td class="l ind">Standalone Llama-3.2-1B-Instruct</td><td>2.62 / 76</td><td>2.62 / 262</td><td>2.62 / 481</td><td>2.62 / 842</td><td class="l">Standalone drafter ref.</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft · 2K (Frozen Core)</td><td>2.47 / 83</td><td>2.47 / 283</td><td>2.47 / 495</td><td>2.47 / 692</td><td class="l">Fastest at BS = 1; 96% of EAGLE-3 at BS = 16</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="sec-4-5"><span class="sec-no">4.5</span>Cross-Architecture, Cross-Attention, and Cross-Family Transfer</h3>
+
+      <p>We separate cross-architecture transfers (all hybrid-thinking with official baselines, Table 5) from external model families (all non-thinking, Table 6). In Table 5, same-attention Dense-to-MoE ($\Delta_{\mathrm{op}} \approx 0$) beats full fine-tuning 4/4 and recovers 86%–95% of official TPS; cross-attention transfers match our Section 1.1 prediction for $\Delta_{\mathrm{op}} > 0$—interfaces-only already recovers over 70% of official throughput, and unfreezing the core as prescribed by the theory gains further across 4/4 settings; cross-generation transfer to <code>Qwen4-35B-A3B-FP8</code> surpasses official native <code>DFlash-2</code> in non-thinking mode and beats full fine-tuning 3/4. In Table 6, all three external families reach 2.35×–2.82× bare speedup with interfaces-only, with core unfreezing providing the expected extra boost under $\Delta_{\mathrm{op}} > 0$.</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 5. Cross-architecture, cross-attention, and next-generation transfer</strong> (2K data, 3 tasks, all with official baselines, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Method</th>
+                <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                <th colspan="2" class="cmid"><span>Thinking</span></th>
+                <th rowspan="2">% Official TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Dense → Hybrid Linear MoE<span class="grp-sub">Qwen3.5-4B → Qwen3.5-35B-A3B · TP = 1</span></td></tr>
+              <tr><td class="l ind">Official 800K Native</td><td>6.72 / 528</td><td>5.80 / 479</td><td>6.39 / 536</td><td>4.98 / 385</td><td>100%</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.76 / 246</td><td>2.65 / 228</td><td>2.70 / 226</td><td>2.47 / 199</td><td>42%–52%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>6.03 / 483</td><td>5.34 / 414</td><td>5.70 / 482</td><td>4.66 / 367</td><td>86%–95%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>5.81 / 451</td><td>5.05 / 407</td><td>5.20 / 449</td><td>4.53 / 351</td><td>84%–91%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Full Attn → Hybrid Linear<span class="grp-sub">Qwen3-4B → Qwen3.5-4B · TP = 1</span></td></tr>
+              <tr><td class="l ind">Official Native Ceiling</td><td>6.08 / 734</td><td>4.93 / 630</td><td>6.53 / 795</td><td>4.43 / 498</td><td>100%</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.66 / 329</td><td>2.53 / 294</td><td>2.71 / 307</td><td>2.41 / 274</td><td>39%–55%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>4.16 / 535</td><td>3.76 / 437</td><td>4.55 / 547</td><td>3.40 / 387</td><td>69%–78%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>4.48 / 531</td><td>4.22 / 522</td><td>4.69 / 569</td><td>3.55 / 423</td><td>72%–85%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Full Attn → Hybrid Linear MoE<span class="grp-sub">Qwen3-4B → Qwen3.5-35B-A3B · TP = 1</span></td></tr>
+              <tr><td class="l ind">Official 800K Native</td><td>6.72 / 528</td><td>5.80 / 479</td><td>6.39 / 536</td><td>4.98 / 385</td><td>100%</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.73 / 247</td><td>2.64 / 239</td><td>2.66 / 235</td><td>2.44 / 199</td><td>44%–52%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>4.70 / 386</td><td>4.12 / 345</td><td>4.21 / 368</td><td>3.63 / 300</td><td>69%–78%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>4.77 / 402</td><td>4.14 / 360</td><td>4.39 / 385</td><td>3.82 / 317</td><td>72%–82%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Next-Gen Arch MoE<span class="grp-sub">Qwen3.5-4B → Qwen4-35B-A3B-FP8 · TP = 1</span></td></tr>
+              <tr><td class="l ind">Official Native DFlash-2</td><td>4.61 / 341</td><td>4.31 / 313</td><td>4.60 / 385</td><td>4.17 / 340</td><td>100%</td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.10 / 182</td><td>2.14 / 171</td><td>2.15 / 188</td><td>2.05 / 170</td><td>49%–55%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>4.86 / 356</td><td>4.48 / 301</td><td>4.00 / 292</td><td>3.45 / 272</td><td>76%–104%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>4.60 / 333</td><td>4.32 / 307</td><td>3.93 / 304</td><td>3.60 / 282</td><td>79%–98%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 6. Cross-family and cross-vocabulary transfer</strong> (Source <code>Qwen3-4B-DFlash</code> 151K, 2K data, external non-thinking targets, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">Method</th>
+                <th>T = 0 (τ / TPS)</th>
+                <th>T = 1 (τ / TPS)</th>
+                <th>vs. Bare (T = 0)</th>
+                <th>vs. Full-FT τ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="5">Llama-3.1-8B<span class="grp-sub">151K → 128K · Full Attn · 3 tasks TP = 1</span></td></tr>
+              <tr><td class="l ind">Bare Target</td><td>1.00 / 179</td><td>1.00 / 180</td><td>1.00×</td><td><span class="dash">—</span></td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>1.96 / 240</td><td>1.81 / 220</td><td>1.34×</td><td>49%–62%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>3.73 / 420</td><td>2.64 / 348</td><td>2.35×</td><td>90%–94%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>3.98 / 455</td><td>2.93 / 338</td><td>2.54×</td><td>100%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="5">GLM-4-32B<span class="grp-sub">151K → 151K · Full Attn · 6 tasks TP = 2</span></td></tr>
+              <tr><td class="l ind">Bare Target</td><td>1.00 / 75</td><td>1.00 / 75</td><td>1.00×</td><td><span class="dash">—</span></td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.00 / 112</td><td>1.93 / 105</td><td>1.49×</td><td>61%–63%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>3.23 / 177</td><td>3.03 / 162</td><td>2.36×</td><td>98%–99%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>3.30 / 183</td><td>3.06 / 170</td><td>2.44×</td><td>100%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="5">Gemma-3-27B<span class="grp-sub">151K → 262K · Sliding Hybrid · 6 tasks TP = 2</span></td></tr>
+              <tr><td class="l ind">Bare Target</td><td>1.00 / 66</td><td>1.00 / 68</td><td>1.00×</td><td><span class="dash">—</span></td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.19 / 102</td><td>2.14 / 100</td><td>1.55×</td><td>49%–51%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>4.08 / 186</td><td>3.83 / 168</td><td>2.82×</td><td>91%</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>4.49 / 203</td><td>4.20 / 186</td><td>3.08×</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="sec-4-6"><span class="sec-no">4.6</span>Generalization to EAGLE-3 and DSpark</h3>
+
+      <p>Applying the exact same frozen-core linear interface adaptation to autoregressive tree drafters (EAGLE-3, Tables 7a–7b) and semi-autoregressive drafters (DSpark, Table 7c) reproduces the exact same behavior (2K data, 3 tasks). On EAGLE-3 <code>Qwen3-8B</code>, ShareDraft outperforms the official native EAGLE-3 drafter across all 4 cells (+18% to +24% TPS); on <code>Llama-3.3-70B</code>, full fine-tuning collapses even when lowering core LR 12× to <code>5e-5</code>, while interface-only adaptation reliably recovers 82%–89% of official native TPS.</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 7a. EAGLE-3 scale transfer: <code>Qwen3-8B</code></strong> (Tree mode, Source <code>Qwen3-4B_eagle3</code>, 2K data, 3 tasks, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Method</th>
+                <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                <th colspan="2" class="cmid"><span>Thinking</span></th>
+                <th rowspan="2">% Official TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="l">Official Native EAGLE-3 (Bare 179/178/170/171)</td><td>2.97 / 320</td><td>2.87 / 292</td><td>3.08 / 281</td><td>2.89 / 260</td><td>100%</td></tr>
+              <tr><td class="l">Same-Budget Scratch</td><td>2.76 / 278</td><td>2.67 / 272</td><td>2.88 / 246</td><td>2.76 / 226</td><td>87%–93%</td></tr>
+              <tr class="sd"><td class="l">ShareDraft (Frozen Core)</td><td>3.59 / 389</td><td>3.41 / 361</td><td>3.73 / 332</td><td>3.46 / 308</td><td>118%–124%</td></tr>
+              <tr><td class="l">Full Fine-Tuning (default 6e-4)</td><td>1.44 / 164</td><td>1.43 / 162</td><td>1.44 / 136</td><td>1.43 / 136</td><td>Collapses</td></tr>
+              <tr><td class="l">Differential-LR Full FT (core 5e-5)</td><td>3.50 / 368</td><td>3.24 / 348</td><td>3.41 / 305</td><td>3.21 / 284</td><td>109%–119%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 7b. EAGLE-3 large-scale transfer: <code>Llama-3.3-70B</code></strong> (<em>No Thinking</em>, Source <code>Llama-3.1-8B-EAGLE3</code>, 2K data, 3 tasks, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Method</th>
+                <th colspan="2" class="cmid"><span>Tree Mode</span></th>
+                <th colspan="2" class="cmid"><span>Chain Mode</span></th>
+                <th rowspan="2">% Official TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="l">Official Native EAGLE-3 (Bare 44 TPS)</td><td>4.16 / 144</td><td>4.09 / 138</td><td>2.84 / 105</td><td>2.76 / 103</td><td>100%</td></tr>
+              <tr><td class="l">Same-Budget Scratch</td><td>1.22 / 43</td><td>1.22 / 43</td><td>1.09 / 41</td><td>1.09 / 40</td><td>30%–39%</td></tr>
+              <tr class="sd"><td class="l">ShareDraft (Frozen Core)</td><td>3.47 / 118</td><td>3.38 / 117</td><td>2.48 / 90</td><td>2.45 / 88</td><td>82%–89%</td></tr>
+              <tr><td class="l">Full Fine-Tuning (default 6e-4)</td><td>1.51 / 53</td><td>1.50 / 53</td><td>1.27 / 48</td><td>1.25 / 47</td><td>Collapses</td></tr>
+              <tr><td class="l">Differential-LR Full FT (core 5e-5)</td><td>1.40 / 50</td><td>1.41 / 49</td><td>1.22 / 47</td><td>1.22 / 46</td><td>Still Collapses</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 7c. DSpark cross-scale transfer</strong> (Source <code>RadixArk/Qwen3.8-27B-DSpark</code>, 2K data, 3 tasks, B = 7, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Method</th>
+                <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                <th colspan="2" class="cmid"><span>Thinking</span></th>
+                <th rowspan="2">vs. Bare (T = 0)</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-27B<span class="grp-sub">Hybrid Linear · Bare 94 TPS</span></td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.05 / 129</td><td>1.97 / 117</td><td>2.05 / 120</td><td>1.92 / 108</td><td>1.37×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>4.99 / 286</td><td>4.85 / 256</td><td>4.82 / 287</td><td>4.32 / 252</td><td>3.04× (4/4 &gt; FT)</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>4.92 / 288</td><td>4.72 / 264</td><td>4.81 / 287</td><td>4.20 / 233</td><td>3.06×</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-35B-A3B<span class="grp-sub">Hybrid Linear MoE Shrink · Bare 192 TPS</span></td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.82 / 276</td><td>2.53 / 242</td><td>2.77 / 275</td><td>2.48 / 228</td><td>1.44×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>4.55 / 396</td><td>4.29 / 372</td><td>4.33 / 433</td><td>4.03 / 394</td><td>2.06× (Matches FT)</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>4.54 / 410</td><td>4.11 / 368</td><td>4.36 / 437</td><td>4.03 / 370</td><td>2.14×</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-9B<span class="grp-sub">Hybrid Linear Shrink · Bare 184 TPS</span></td></tr>
+              <tr><td class="l ind">Same-Budget Scratch</td><td>2.80 / 311</td><td>2.53 / 282</td><td>2.82 / 303</td><td>2.51 / 261</td><td>1.69×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>4.50 / 475</td><td>4.25 / 463</td><td>4.51 / 483</td><td>3.95 / 427</td><td>2.58× (3/4 &gt; FT)</td></tr>
+              <tr><td class="l ind">Full Fine-Tuning</td><td>4.49 / 461</td><td>4.15 / 454</td><td>4.52 / 491</td><td>3.90 / 394</td><td>2.51×</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== SECTION 5 ==================== -->
+      <h2 id="ablation"><span class="sec-no">5</span>Ablations and Causal Verification</h2>
+
+      <h3 id="sec-5-1"><span class="sec-no">5.1</span>Ablation Study</h3>
+
+      <p>Table 8 and Figure 4a isolate our reuse gain from D-PACE at a uniform 2K budget: reverting completely to standard cross-entropy (CE), core reuse + linear interfaces already accounts for <strong>69.6%–94.6%</strong> of the total improvement (92.5% on 27B 12K and 95.2% on 397B 2K), whereas adding D-PACE to scratch only adds 0.13–0.48 τ. In a 2×2 loss study on 27B 2K, pure D-PACE averages 5.59 / 298 TPS (3.5 s/step), outperforming standard CE (5.21 / 290) and full-vocab Soft-KL (5.48 / 284, 6.0 s/step), matching D-PACE + Soft-KL (5.61 / 292, 6.2 s/step) at nearly 2× faster training speed while remaining FP8-compatible (full 4-cell breakdown in <a href="#appendix">Appendix Table A8a</a>).</p>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">Click to zoom</span>
+          <img src="../../../assets/figures/fig4_attribution_regimes.svg?v=3" alt="No-D-PACE Attribution and Regime Map">
+        </div>
+        <figcaption><strong>Figure 4. Gain attribution without D-PACE and the interfaces-only vs. full-FT regime split.</strong> (a) At a uniform 2K budget, standard CE reuse already delivers 69.6%–94.6% of total gain; (b) 8 representative transfer pairs cleanly separate into $\Delta_{\mathrm{op}} \approx 0$ (teal right, interfaces-only wins) and $\Delta_{\mathrm{op}} > 0$ (terracotta left, unfreezing helps).</figcaption>
+      </figure>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 8. Gain decomposition without D-PACE</strong> (2K data, Non-Thinking T = 0, <code>τ / TPS</code>, matching Figure 4a).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">Target Model</th>
+                <th>Scratch (CE)</th>
+                <th>Scratch (+ D-PACE)</th>
+                <th>ShareDraft (CE)</th>
+                <th>ShareDraft (+ D-PACE)</th>
+                <th>Reuse Share (No D-PACE)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="l"><strong>Llama-3.3-70B</strong></td><td>1.80 / 64</td><td>2.02 / 73</td><td><strong>3.54 / 122</strong></td><td>3.64 / 127</td><td><strong>94.6%</strong></td></tr>
+              <tr><td class="l"><strong>Qwen4-35B-A3B</strong></td><td>1.97 / 161</td><td>2.10 / 182</td><td><strong>4.59 / 308</strong></td><td>4.86 / 356</td><td><strong>90.7%</strong></td></tr>
+              <tr><td class="l"><strong>Thinking-2507</strong></td><td>2.04 / 209</td><td>2.28 / 246</td><td><strong>3.45 / 374</strong></td><td>3.60 / 373</td><td><strong>90.4%</strong></td></tr>
+              <tr><td class="l"><strong>Qwen3.5-27B</strong></td><td>2.48 / 144</td><td>2.89 / 158</td><td><strong>5.60 / 322</strong></td><td>6.21 / 319</td><td><strong>83.6%</strong></td></tr>
+              <tr><td class="l"><strong>Qwen3.5-35B-A3B</strong></td><td>2.28 / 216</td><td>2.76 / 246</td><td><strong>4.89 / 426</strong></td><td>6.03 / 483</td><td><strong>69.6%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 9. Single-variable component ablations</strong> (3 tasks, T = 0 Non-Thinking &amp; Thinking, <code>τ / TPS</code>).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">Ablation Setting</th>
+                <th>Non-Think T = 0</th>
+                <th>Think T = 0</th>
+                <th class="l">Key Finding</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="4">Alignment &amp; Objective Decomposition<span class="grp-sub">Qwen3-4B → Thinking-2507 · 2K data</span></td></tr>
+              <tr><td class="l ind">Single-end fc + offline feature reg.</td><td>2.06 / 216</td><td>2.06 / 207</td><td class="l">No gain over unaligned plug-in (2.09)</td></tr>
+              <tr><td class="l ind">Three-end + offline feature reg.</td><td>2.92 / 288</td><td>2.93 / 298</td><td class="l">Three-end interfaces alone add +0.87 τ</td></tr>
+              <tr><td class="l ind">Single-end fc + target CE</td><td>3.30 / 321</td><td>3.31 / 316</td><td class="l">Target supervision adds +1.25 τ</td></tr>
+              <tr><td class="l ind">Single-end fc + pure D-PACE</td><td>3.41 / 351</td><td>3.43 / 350</td><td class="l">Still trails three-end by −0.18 τ</td></tr>
+              <tr class="sd"><td class="l ind">Three-end closed-form + D-PACE (ours)</td><td>3.60 / 373</td><td>3.60 / 369</td><td class="l">Both three-end &amp; target loss are essential</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="4">1 / 2 / 3 Interface Ablation<span class="grp-sub">Qwen3-4B → Qwen3.5-4B · 2K data</span></td></tr>
+              <tr><td class="l ind">Random three-end interfaces</td><td>2.04 / 250</td><td>2.11 / 248</td><td class="l">Collapses without closed-form init</td></tr>
+              <tr><td class="l ind">1-end: fc only</td><td>3.76 / 465</td><td>4.13 / 504</td><td class="l">Context alignment only</td></tr>
+              <tr><td class="l ind">2-end: fc + emb_proj</td><td>3.96 / 492</td><td>4.20 / 510</td><td class="l">Input alignment helps consistently</td></tr>
+              <tr><td class="l ind">2-end: fc + out_proj</td><td>4.06 / 506</td><td>4.25 / 520</td><td class="l">Output alignment gives larger lift</td></tr>
+              <tr class="sd"><td class="l ind">3-end: fc + emb_proj + out_proj (ours)</td><td>4.24 / 539</td><td>4.41 / 526</td><td class="l">Best across all 4 settings</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="4">fc Frobenius Norm Calibration<span class="grp-sub">Qwen3-4B → Qwen3.5-35B-A3B · 2K data</span></td></tr>
+              <tr><td class="l ind">Without fc norm rescaling</td><td>3.61 / 343</td><td>3.21 / 320</td><td class="l">Norm blow-up stalls AdamW updates</td></tr>
+              <tr class="sd"><td class="l ind">Rescaled to $\|\mathrm{fc}_{\mathrm{src}}\|_F$ (ours)</td><td>3.95 / 385</td><td>3.98 / 377</td><td class="l">+0.34 to +0.77 τ across all 4 cells</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="4">0-Step Output Adjoint Geometry · Thinking-2507 &amp; Qwen3.5-9B<span class="grp-sub">512 calibration texts · 0 steps</span></td></tr>
+              <tr><td class="l ind">4B → Thinking-2507 · Reversed transpose ($H_T^\top$)</td><td>1.39 / 161</td><td>1.39 / 156</td><td class="l">Wrong direction collapses 0-step τ</td></tr>
+              <tr><td class="l ind">4B → Thinking-2507 · Unweighted adjoint OLS</td><td>2.73 / 289</td><td>2.74 / 286</td><td class="l">Correct adjoint direction recovers</td></tr>
+              <tr class="sd"><td class="l ind">4B → Thinking-2507 · Freq-weighted adjoint GLS</td><td>2.80 / 316</td><td>2.80 / 321</td><td class="l">Best 0-step accuracy &amp; throughput</td></tr>
+              <tr><td class="l ind">4B → Qwen3.5-9B · Reversed transpose ($H_T^\top$)</td><td>3.48 / 356</td><td>3.00 / 289</td><td class="l">Trails GLS by −0.27 / −0.39 τ</td></tr>
+              <tr><td class="l ind">4B → Qwen3.5-9B · Unweighted adjoint OLS</td><td>3.41 / 351</td><td>3.04 / 300</td><td class="l">Degraded by rare-token noise</td></tr>
+              <tr class="sd"><td class="l ind">4B → Qwen3.5-9B · Freq-weighted adjoint GLS</td><td>3.75 / 375</td><td>3.39 / 329</td><td class="l">+0.34 / +0.35 τ over OLS</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="sec-5-2"><span class="sec-no">5.2</span>Mechanism and Boundary Verification</h3>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">Click to zoom</span>
+          <img src="../../../assets/figures/fig5_theory_causality.svg?v=3" alt="Gradual Core Unfreezing and Causal Verification">
+        </div>
+        <figcaption><strong>Figure 5. Gradual core unfreezing and 27B causal verification.</strong> (a) On the exact same target <code>Qwen3.5-4B</code>, unfreezing core layers monotonically degrades same-attention <code>9B → 4B</code> (5.31 → 5.10) while monotonically improving cross-attention <code>Q3-4B → Q3.5-4B</code> (3.97 → 4.24; +LoRA-r64 reaches 4.12); (b) replacing the 27B core with random weights while retraining the identical 131M interfaces collapses τ to 1.74, whereas interface alignment steers disagreement-step ratio from 0.27 to 0.68.</figcaption>
+      </figure>
+
+      <p>Figure 5a tests the error decomposition boundary on the identical target <code>Qwen3.5-4B</code>: unfreezing middle layers steadily hurts when attention matches ($\Delta_{\mathrm{op}} \approx 0$) and steadily helps when attention differs ($\Delta_{\mathrm{op}} > 0$), matching Figure 4b across 8 transfer pairs (full 4-cell unfreezing and LoRA numbers in <a href="#appendix">Appendix Table A8b</a>). Figure 5b verifies the first two hypotheses causally: keeping the exact same 131M interfaces and 600-step budget on 27B while swapping the reused core to frozen random weights drops live acceptance length to 1.74 (102 TPS), confirming interfaces alone cannot perform multi-token continuation. On 291 disagreement steps where 4B and 27B predict different tokens, tuning only the interfaces raises target-27B agreement from 23.7% to 58.4% (steering ratio 0.27 → 0.55 → 0.68); shuffling target hidden states collapses first-token accuracy from 89.8% to 4.6%, and randomizing the core drops it to 0.0%. Local continuation lives in the core, while target steering enters from target hidden states through the peripheral linear interfaces.</p>
+
+      <!-- ==================== SECTION 6 ==================== -->
+      <h2 id="shared-deploy"><span class="sec-no">6</span>Training Overhead and Multi-Target Shared Serving</h2>
+
+      <p>Because the reused drafting core stays frozen, training updates less than 10% of a native drafter's parameters—cutting weight, gradient, and optimizer VRAM by ~7× relative to native scratch training and speeding up each step by 1.35×–1.73× (Figure 6a and Table 10a; complete parameter breakdown in Appendix Table A5). In addition, serving can mount <strong>multiple target LLMs onto a single shared drafting core</strong>, hot-swapping only ~180–450 MB of peripheral linear interfaces per request.<span class="sidenote-ref" data-note="4">[4]</span> In our 1-core / 8-target live benchmark (Figure 6b and Table 10b), total draft VRAM drops from 8,330.5 MB to 1,592.6 MB (<strong>−80.9%</strong>), GPU-resident pointer switching takes <strong>0.505 μs</strong> (pinned CPU-to-GPU copy takes <strong>1.56 ms</strong>), and outputs match independent deployments bit-for-bit.</p>
+
+      <div id="note-4" class="sidenote-inline">
+        The 8-target shared benchmark uses one 962.6 MB <code>Qwen3-4B-DFlash</code> core covering 3 zero-byte quantized targets + 5 cross-scale/cross-architecture targets (630 MB total interfaces), verified bit-identical to loading 8 independent drafters (max abs diff = 0.0).
+      </div>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">Click to zoom</span>
+          <img src="../../../assets/figures/fig6_efficiency_serving.svg?v=3" alt="Training VRAM Compression and 8-Target Shared Core Serving">
+        </div>
+        <figcaption><strong>Figure 6. Training memory compression and single-core 8-target shared serving.</strong> (a) Across 27B / 32B / 70B targets, updating less than 10% of native parameters (7.2%–9.1%) reduces training state VRAM by 7.1×–8.7× and speeds up each step by 1.35×–1.73×; (b) mounting 8 target LLMs onto one <code>Qwen3-4B-DFlash</code> core (962.6 MB) cuts total draft VRAM from 8,330.5 MB to 1,592.6 MB (−80.9%) with 0.505 μs GPU hot-swap and bit-exact parity.</figcaption>
+      </figure>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 10a. Single-target training VRAM, step time, and added interface footprint</strong> (2×H200, pure D-PACE).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">Target Model</th>
+                <th rowspan="2">Trainable Interfaces (% Native)</th>
+                <th colspan="3" class="cmid"><span>Training VRAM (GB)</span></th>
+                <th colspan="3" class="cmid"><span>Step Time (s/step)</span></th>
+                <th rowspan="2">Added Size</th>
+              </tr>
+              <tr class="sub-h">
+                <th>Interfaces</th><th>Full FT</th><th>Native</th>
+                <th>Interfaces</th><th>Full FT</th><th>Native</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="l"><strong>Qwen3.5-27B</strong></td><td>131.1M (9.1%)</td><td><strong>3.0</strong></td><td>10.6</td><td>21.4</td><td><strong>3.56</strong></td><td>3.74</td><td>4.79</td><td><strong>250 MB</strong></td></tr>
+              <tr><td class="l"><strong>GLM-4-32B</strong></td><td>110.1M (7.2%)</td><td><strong>2.6</strong></td><td>9.2</td><td>22.7</td><td><strong>2.42</strong></td><td>2.65</td><td>3.91</td><td><strong>210 MB</strong></td></tr>
+              <tr><td class="l"><strong>Gemma-3-27B</strong></td><td>96.3M (7.8%)</td><td><strong>2.4</strong></td><td>9.0</td><td>18.4</td><td><strong>3.11</strong></td><td>3.33</td><td>4.35</td><td><strong>184 MB</strong></td></tr>
+              <tr><td class="l"><strong>Llama-3.3-70B</strong></td><td>234.9M (9.0%)</td><td><strong>5.3</strong></td><td>17.9</td><td>38.8</td><td><strong>1.97</strong></td><td>2.21</td><td>3.40</td><td><strong>448 MB</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>Table 10b. Single-core 8-target shared serving benchmark</strong> (shared core <code>Qwen3-4B-DFlash</code>, 962.6 MB).</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">Deployment</th>
+                <th>Total Draft VRAM</th>
+                <th>Savings</th>
+                <th class="l">Weight Composition</th>
+                <th>Hot-Swap Latency</th>
+                <th>vs. Standalone</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="l">8 Independent Drafters</td><td>8,330.5 MB</td><td>Baseline</td>
+                <td class="l">8 full drafter checkpoints</td><td>Full reload required</td><td>Baseline</td>
+              </tr>
+              <tr class="sd">
+                <td class="l">ShareDraft Shared Core</td><td>1,592.6 MB</td><td>−80.9%</td>
+                <td class="l wrap">1 core (962.6 MB) + 3 quant (0 MB) + 5 interfaces (630 MB)</td>
+                <td>GPU 0.505 μs / CPU 1.56 ms</td><td>Bit-identical (0.0)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== SECTION 7 ==================== -->
+      <h2 id="related"><span class="sec-no">7</span>Related Work</h2>
+
+      <p><strong>Hidden-state-conditioned drafters and objectives.</strong> Modern speculative decoding has shifted from standalone small LMs to lightweight draft heads conditioned on target hidden states, including autoregressive tree drafters <strong>EAGLE / EAGLE-2 / EAGLE-3</strong> (Li et al., 2024; 2025), block-diffusion parallel drafters <strong>DFlash</strong> (Chen et al., 2026), semi-autoregressive <strong>DSpark</strong> (Cheng et al., 2026), and position-weighted parallel loss <strong>D-PACE</strong> (2026). These works focus on designing stronger drafter architectures or training losses for one target at a time, assuming training from scratch per model. ShareDraft is orthogonal: without changing drafter internals, it reuses trained drafting cores across heterogeneous targets via closed-form-initialized linear interfaces.</p>
+
+      <p><strong>Drafter distillation, online adaptation, and cross-tokenizer drafting.</strong> <strong>DistillSpec</strong> (Zhou et al., ICLR 2024) and <strong>Online Speculative Decoding</strong> (Liu et al., ICML 2024) align standalone small drafters via distillation or online logs, typically updating all parameters under a shared tokenizer; cross-vocabulary methods such as <strong>UAG</strong>, <strong>TLI</strong>, <strong>OmniDraft</strong>, and <strong>TokenTiming</strong> target standalone LMs via vocabulary intersection, dynamic time warping, or text round-tripping. ShareDraft operates directly on hidden-state-conditioned drafters, reusing the target LLM's native <code>embed_tokens</code> and <code>lm_head</code> via three peripheral linear interfaces—avoiding text re-tokenization while bridging 128K / 151K / 262K vocabularies and cross-family targets.</p>
+
+      <p><strong>Linear representation alignment and model stitching.</strong> <strong>Model Stitching</strong> (Lenc &amp; Vedaldi, CVPR 2015; Bansal et al., NeurIPS 2021) connects intermediate representations across networks with linear layers to probe equivalence; <strong>linear identifiability and softmax geometry</strong> (Roeder et al., ICML 2021; Park et al., ICML 2024; Bangachev et al., 2026) characterize linear hidden-space correspondences and token-frequency variance. ShareDraft extends these insights to multi-step conditional speculative generation, showing why pure offline feature regression incurs a $(c_S - c_T)$ bias, deriving frequency-weighted adjoint GLS initialization plus target-supervised interface alignment, and characterizing the $\Delta_{\mathrm{op}}$ regime boundary.</p>
+
+      <!-- ==================== SECTION 8 ==================== -->
+      <h2 id="conclusion"><span class="sec-no">8</span>Summary and Limitations</h2>
+
+      <p>ShareDraft shows that wrapping an existing drafting core with three closed-form-initialized linear interfaces—and updating less than 10% of a native drafter's parameters on 2K–12K public open-source trajectories (vs. 800K official)—transfers reliably across quantization, post-training, model scales, architectures, model families, and DFlash / EAGLE-3 / DSpark. At the same time, the $\Delta_{\mathrm{op}} + \Delta_{\mathrm{iface}}$ decomposition gives a clear practical rule: freeze the core under matching attention ($\Delta_{\mathrm{op}} \approx 0$), and selectively unfreeze core layers or add light LoRA under cross-attention or cross-family shifts ($\Delta_{\mathrm{op}} > 0$). Perhaps future speculative drafters need not always be trained from scratch on every model release—adapting a small pool of reusable cores via lightweight interfaces may offer a practical default, while naturally enabling multi-target shared serving.</p>
+
+      <p>Several limitations remain open for future work:</p>
+      <ul>
+        <li><strong>Long-chain thinking distributions and data curation</strong>: Aligning on 2K–12K public prompts leaves a ~5%–14% acceptance-length gap against official 800K drafters on demanding long-chain Thinking workloads; targeted data selection and scaling recipes remain to be explored.</li>
+        <li><strong>Evaluation scope</strong>: Current benchmarks cover text-only tasks within an 8K context window; ultra-long contexts (32K+) and multimodal vision-language targets have not yet been systematically evaluated.</li>
+        <li><strong>Source-model access during closed-form initialization</strong>: Although closed-form initialization needs only 512 calibration prompts, it still requires temporary access to the source model's head and hidden states; source-free initialization that preserves the same stability is an interesting direction.</li>
+      </ul>
+
+      <!-- ==================== APPENDIX ==================== -->
+      <h2 id="appendix"><span class="sec-no">A</span>Appendix: Extended Results</h2>
+
+      <p>Main tables maintain strict per-table symmetry; expand below for extended scales (397B / 70B / 27B-12K / 14B / 32B), compositional reuse, extra baselines, robustness checks, parameter breakdowns, official checkpoint sources, per-target capture layers and hyperparameters, plus full 4-cell breakdowns for the 2×2 loss study and gradual core unfreezing.</p>
+
+      <details class="fold-card" open>
+        <summary>Table A1. Zero-training compositional reuse on quantized targets (9B→4B &amp; Full→Hybrid BF16 interfaces plugged into FP8 / AWQ)</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">Quantized Target</th>
+                  <th class="l" rowspan="2">0-Step BF16 Interface</th>
+                  <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                  <th colspan="2" class="cmid"><span>Thinking</span></th>
+                  <th rowspan="2">vs. Bare</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr class="sd"><td class="l">Qwen3.5-4B-FP8</td><td class="l">BF16 9B→4B</td><td>6.21 / 786</td><td>4.87 / 586</td><td>6.34 / 762</td><td>4.28 / 494</td><td>2.66×</td></tr>
+                <tr class="sd"><td class="l">Qwen3.5-4B-AWQ-4bit</td><td class="l">BF16 9B→4B</td><td>5.55 / 738</td><td>4.77 / 557</td><td>6.36 / 777</td><td>4.26 / 473</td><td>2.54×</td></tr>
+                <tr class="sd"><td class="l">Qwen3.5-4B-FP8</td><td class="l">BF16 Full→Hybrid</td><td>4.33 / 604</td><td>3.65 / 417</td><td>4.58 / 621</td><td>3.44 / 439</td><td>2.05×</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>Table A2. Extended scales (14B–397B) and 12K / full 6-task benchmarks</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">Method</th>
+                  <th rowspan="2">Data</th>
+                  <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                  <th colspan="2" class="cmid"><span>Thinking</span></th>
+                  <th rowspan="2">% Official / Bare</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="7">Qwen3.5-27B (12K Scaled)<span class="grp-sub">6 tasks TP = 2 · Pure D-PACE · Bare 94</span></td></tr>
+                <tr><td class="l ind">Official 800K Native (1.6B)</td><td>800K</td><td>5.87 / 326</td><td>5.35 / 288</td><td>6.43 / 355</td><td>5.05 / 271</td><td>100% Off</td></tr>
+                <tr><td class="l ind">Same-Budget Scratch</td><td>12K</td><td>4.15 / 236</td><td>3.84 / 216</td><td>4.22 / 234</td><td>3.58 / 194</td><td>66%–75%</td></tr>
+                <tr class="sd"><td class="l ind">ShareDraft (582M Core)</td><td>12K</td><td>5.74 / 318</td><td>5.33 / 277</td><td>5.89 / 322</td><td>4.70 / 248</td><td>91%–98%</td></tr>
+                <tr><td class="l ind">Full Fine-Tuning</td><td>12K</td><td>5.44 / 308</td><td>5.07 / 273</td><td>5.68 / 322</td><td>4.62 / 254</td><td>91%–95%</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="7">Qwen3.5-397B-FP8<span class="grp-sub">Source 4B (~100×) · 3 tasks TP = 4 · Bare 110</span></td></tr>
+                <tr><td class="l ind">Official 800K Native (2.5GB)</td><td>800K</td><td>7.80 / 289</td><td>7.66 / 315</td><td>6.64 / 312</td><td>6.25 / 279</td><td>100% Off</td></tr>
+                <tr><td class="l ind">Built-in NEXTN MTP</td><td>Built-in</td><td>3.49 / 217</td><td>3.48 / 211</td><td>3.43 / 240</td><td>3.33 / 218</td><td>67%–78%</td></tr>
+                <tr class="sd"><td class="l ind">ShareDraft (582M Core)</td><td>2K</td><td>6.18 / 269</td><td>5.85 / 274</td><td>5.32 / 267</td><td>4.92 / 239</td><td>86%–93%</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="7">Llama-3.3-70B<span class="nt-tag"> (No Thinking)</span><span class="grp-sub">Source Llama-8B · 6 tasks TP = 2 · Bare 44</span></td></tr>
+                <tr><td class="l ind">Same-Budget Scratch</td><td>2K</td><td>2.02 / 73</td><td>1.99 / 72</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>1.66× Bare</td></tr>
+                <tr class="sd"><td class="l ind">ShareDraft (Frozen Core)</td><td>2K</td><td>3.64 / 127</td><td>3.46 / 124</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.89× Bare</td></tr>
+                <tr><td class="l ind">Full Fine-Tuning</td><td>2K</td><td>3.64 / 128</td><td>3.45 / 125</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.91× Bare</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="7">Qwen3-14B &amp; Qwen3-32B<span class="grp-sub">Source Qwen3-4B · 6 tasks · Standard CE · Bare 112 / 53</span></td></tr>
+                <tr><td class="l ind">Qwen3-14B · Scratch</td><td>2K</td><td>2.01 / 156</td><td>1.94 / 152</td><td>1.88 / 129</td><td>1.82 / 121</td><td>1.39× Bare</td></tr>
+                <tr class="sd"><td class="l ind">Qwen3-14B · ShareDraft</td><td>2K</td><td>4.27 / 338</td><td>3.76 / 292</td><td>3.17 / 216</td><td>2.91 / 197</td><td>3.02× Bare</td></tr>
+                <tr><td class="l ind">Qwen3-14B · Full FT</td><td>2K</td><td>4.23 / 335</td><td>3.71 / 285</td><td>3.23 / 221</td><td>2.95 / 201</td><td>2.99× Bare</td></tr>
+                <tr><td class="l ind">Qwen3-32B · Scratch</td><td>2K</td><td>1.75 / 75</td><td>1.68 / 71</td><td>1.62 / 60</td><td>1.59 / 58</td><td>1.42× Bare</td></tr>
+                <tr class="sd"><td class="l ind">Qwen3-32B · ShareDraft</td><td>2K</td><td>4.08 / 174</td><td>3.45 / 144</td><td>2.84 / 107</td><td>2.65 / 98</td><td>3.28× Bare</td></tr>
+                <tr><td class="l ind">Qwen3-32B · Full FT</td><td>2K</td><td>4.06 / 171</td><td>3.49 / 142</td><td>2.91 / 110</td><td>2.71 / 99</td><td>3.23× Bare</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>Table A3. Additional baselines (Qwen4 NEXTN MTP / Llama-8B Official / EAGLE-3 Thinking-2507)</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">Experiment &amp; Method</th>
+                  <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                  <th colspan="2" class="cmid"><span>Thinking</span></th>
+                  <th rowspan="2">Note</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="l">Qwen4-35B-A3B-FP8 · Built-in NEXTN MTP</td><td>3.21 / 270</td><td>3.07 / 261</td><td>3.09 / 296</td><td>2.89 / 265</td><td>Below ShareDraft (4.86/356)</td></tr>
+                <tr><td class="l">Llama-3.1-8B (No Thinking) · Official Native</td><td>4.81 / 528</td><td>3.15 / 430</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>ShareDraft recovers 80%–81%</td></tr>
+                <tr><td class="l">EAGLE-3 Thinking-2507 · Scratch</td><td>2.84 / 298</td><td>2.74 / 264</td><td>2.84 / 296</td><td>2.74 / 265</td><td>1.48× Bare</td></tr>
+                <tr class="sd"><td class="l">EAGLE-3 Thinking-2507 · ShareDraft</td><td>3.68 / 365</td><td>3.49 / 341</td><td>3.68 / 366</td><td>3.46 / 330</td><td>1.81× Bare</td></tr>
+                <tr><td class="l">EAGLE-3 Thinking-2507 · Full FT</td><td>3.77 / 376</td><td>3.56 / 333</td><td>3.77 / 378</td><td>3.56 / 338</td><td>Gap only 0.07–0.10 τ</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>Table A4. Fairness controls and robustness checks (LoRA / Differential LR / MLP Interface / 3 Seeds / DS2)</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">Control</th>
+                  <th class="l">Target &amp; Setup</th>
+                  <th class="l">Observed Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="l"><strong>Random Interfaces + LoRA-r64</strong></td><td class="l">Thinking-2507 / 27B / Llama-70B</td><td class="l wrap">Mean 1.78 / 2.12 / 1.79 — collapses without closed-form init</td></tr>
+                <tr><td class="l"><strong>Closed-Form + LoRA-r64</strong></td><td class="l">Qwen3.5-27B ($\Delta_{\mathrm{op}} \approx 0$)</td><td class="l wrap">Mean 5.61, tied with interfaces-only (5.59)</td></tr>
+                <tr><td class="l"><strong>Differential-LR Full FT</strong></td><td class="l">27B core LR 6–12× lower (1e-4 / 5e-5)</td><td class="l wrap">Mean 5.66 / 5.64 — barely matches interfaces-only at 3.5× VRAM</td></tr>
+                <tr><td class="l"><strong>2-Layer MLP Interfaces</strong></td><td class="l">Q3→Q3.5-4B (127.2M vs. 45.9M)</td><td class="l wrap">Offline sim_tau +0.07 only (4.07→4.14), far below unfreezing core (4.39)</td></tr>
+                <tr><td class="l"><strong>3-Seed Stability</strong></td><td class="l">Qwen3.5-4B→9B (3 seeds × 4)</td><td class="l wrap">Frozen core beats Full FT 12/12 (6.01 ± 0.09 vs. 5.68 ± 0.02)</td></tr>
+                <tr><td class="l"><strong>Disjoint Corpus DS2</strong></td><td class="l">OpenThoughts + CodeAlpaca</td><td class="l wrap">27B beats Full FT 4/4 (5.90 vs. 5.63); Q3→35B reproduces $\Delta_{\mathrm{op}} > 0$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>Table A5. Parameter breakdown: adapted drafter vs. native drafter (corresponding to Table 10a)</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">Target Model</th>
+                  <th>Trainable Interfaces</th>
+                  <th>Adapted Drafter Total (Interface %)</th>
+                  <th>Native Drafter Total (Interface %)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="l"><strong>Qwen3.5-27B</strong></td><td>131.1M</td><td>713.1M (18.4%)</td><td>1.44B (9.1%)</td></tr>
+                <tr><td class="l"><strong>GLM-4-32B</strong></td><td>110.1M</td><td>614.8M (17.9%)</td><td>1.53B (7.2%)</td></tr>
+                <tr><td class="l"><strong>Gemma-3-27B</strong></td><td>96.3M</td><td>601.0M (16.0%)</td><td>1.23B (7.8%)</td></tr>
+                <tr><td class="l"><strong>Llama-3.3-70B</strong></td><td>234.9M</td><td>1.20B (19.6%)</td><td>2.60B (9.0%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>Table A6. Official Target Model and Draft Model Checkpoints</summary>
+        <div class="fold-body">
+          <p class="table-foot" style="margin: 10px 0 8px;">All experiments use the exact public checkpoints listed below without private weight modifications; every repository ID links directly to Hugging Face.</p>
+          <div class="table-caption" style="margin-top: 8px;"><strong>Table A6a. Target Models (21 Public Checkpoints)</strong></div>
+          <div class="table-scroll" style="margin-top: 6px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">Short Name</th>
+                  <th class="l">Official Checkpoint (Hugging Face)</th>
+                  <th class="l">Role in Experiments</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">Qwen3 Family<span class="grp-sub">Full Attention</span></td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B</code></a></td><td class="l wrap">Source base &amp; BF16 quantization baseline (Table 2)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-FP8</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B-FP8" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B-FP8</code></a></td><td class="l wrap">0-step FP8 quantized target (Table 2)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-AWQ</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B-AWQ" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B-AWQ</code></a></td><td class="l wrap">0-step AWQ 4-bit quantized target (Table 2)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-GPTQ-Int4</strong></td><td class="l"><a href="https://huggingface.co/JunHowie/Qwen3-4B-GPTQ-Int4" target="_blank" rel="noopener"><code>JunHowie/Qwen3-4B-GPTQ-Int4</code></a></td><td class="l wrap">0-step GPTQ INT4 quantized target (Table 2)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-Instruct-2507</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B-Instruct-2507</code></a></td><td class="l wrap">Post-training non-thinking target (Table 3)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-Thinking-2507</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B-Thinking-2507</code></a></td><td class="l wrap">Post-training thinking / EAGLE-3 target (Tables 3, A3)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-8B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-8B" target="_blank" rel="noopener"><code>Qwen/Qwen3-8B</code></a></td><td class="l wrap">DFlash &amp; EAGLE-3 scaling target (Tables 4, 7a)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-14B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-14B" target="_blank" rel="noopener"><code>Qwen/Qwen3-14B</code></a></td><td class="l wrap">Extended DFlash scaling target (Table A2)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-32B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-32B" target="_blank" rel="noopener"><code>Qwen/Qwen3-32B</code></a></td><td class="l wrap">Extended DFlash scaling target (Table A2)</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">Qwen3.5 Family<span class="grp-sub">Hybrid Linear Attention (GDN + Full Attn)</span></td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-4B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-4B</code></a></td><td class="l wrap">Source base, shrink &amp; cross-attention target (Tables 2, 4, 5)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-4B-FP8</strong></td><td class="l"><a href="https://huggingface.co/RedHatAI/Qwen3.5-4B-FP8-dynamic" target="_blank" rel="noopener"><code>RedHatAI/Qwen3.5-4B-FP8-dynamic</code></a></td><td class="l wrap">0-step FP8 &amp; compositional reuse target (Tables 2, A1)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-4B-AWQ-4bit</strong></td><td class="l"><a href="https://huggingface.co/cyankiwi/Qwen3.5-4B-AWQ-4bit" target="_blank" rel="noopener"><code>cyankiwi/Qwen3.5-4B-AWQ-4bit</code></a></td><td class="l wrap">0-step AWQ 4-bit &amp; compositional reuse target (Tables 2, A1)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-9B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-9B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-9B</code></a></td><td class="l wrap">Scale-up target, shrink source &amp; DSpark target (Tables 4, 7c)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-27B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-27B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-27B</code></a></td><td class="l wrap">Main scale, 12K, concurrency &amp; DSpark target (Tables 4, 7c, A2)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-35B-A3B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-35B-A3B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-35B-A3B</code></a></td><td class="l wrap">Dense→MoE, cross-attention &amp; DSpark target (Tables 5, 7c)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-397B-FP8</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B-FP8" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-397B-A17B-FP8</code></a></td><td class="l wrap">~100× ultra-large FP8 MoE target (Tables 1, A2)</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">Qwen4 &amp; External Families<span class="grp-sub">Next-Gen MoE / Llama-3 / GLM-4 / Gemma-3</span></td></tr>
+                <tr><td class="l ind"><strong>Qwen4-35B-A3B-FP8</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8" target="_blank" rel="noopener"><code>Qwen/Qwen4-35B-A3B-FP8</code></a></td><td class="l wrap">Cross-generation MoE target (Tables 5, A3)</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.1-8B</strong></td><td class="l"><a href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct" target="_blank" rel="noopener"><code>meta-llama/Llama-3.1-8B-Instruct</code></a></td><td class="l wrap">Cross-family target &amp; Llama scaling source base (Tables 6, 7b)</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.3-70B</strong></td><td class="l"><a href="https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct" target="_blank" rel="noopener"><code>meta-llama/Llama-3.3-70B-Instruct</code></a></td><td class="l wrap">DFlash &amp; EAGLE-3 70B scaling target (Tables 7b, A2)</td></tr>
+                <tr><td class="l ind"><strong>GLM-4-32B</strong></td><td class="l"><a href="https://huggingface.co/THUDM/GLM-4-32B-0414" target="_blank" rel="noopener"><code>THUDM/GLM-4-32B-0414</code></a></td><td class="l wrap">Cross-family 32B target (Table 6)</td></tr>
+                <tr><td class="l ind"><strong>Gemma-3-27B</strong></td><td class="l"><a href="https://huggingface.co/google/gemma-3-27b-it" target="_blank" rel="noopener"><code>google/gemma-3-27b-it</code></a></td><td class="l wrap">Cross-family 262K-vocab target (Table 6)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-caption" style="margin-top: 18px;"><strong>Table A6b. Official Draft Models (15 Public Checkpoints: Source Cores, Native Baselines &amp; Standalone Ref.)</strong></div>
+          <div class="table-scroll" style="margin-top: 6px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">Role</th>
+                  <th class="l">Official Checkpoint (Hugging Face)</th>
+                  <th class="l">Usage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">DFlash &amp; DFlash-2</td></tr>
+                <tr><td class="l ind">Source Core + Native</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3-4B-DFlash-b16" target="_blank" rel="noopener"><code>z-lab/Qwen3-4B-DFlash-b16</code></a></td><td class="l wrap">Source core for Qwen3 quant / post-training / scale / cross-attn / cross-family (and 4B BF16 native ceiling)</td></tr>
+                <tr><td class="l ind">Source Core + Native</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3.5-4B-DFlash" target="_blank" rel="noopener"><code>z-lab/Qwen3.5-4B-DFlash</code></a></td><td class="l wrap">Source core for Qwen3.5 quant / 9B / 27B / 35B-MoE / 397B / Qwen4 (and 4B BF16 native ceiling)</td></tr>
+                <tr><td class="l ind">Source Core + Native</td><td class="l"><a href="https://huggingface.co/modal-labs/Qwen3.5-9B-DFlash" target="_blank" rel="noopener"><code>modal-labs/Qwen3.5-9B-DFlash</code></a></td><td class="l wrap">Reverse-shrink <code>9B → 4B</code> source core (and 9B official native baseline)</td></tr>
+                <tr><td class="l ind">Source Core + Native</td><td class="l"><a href="https://huggingface.co/z-lab/LLaMA3.1-8B-Instruct-DFlash-UltraChat" target="_blank" rel="noopener"><code>z-lab/LLaMA3.1-8B-Instruct-DFlash-UltraChat</code></a></td><td class="l wrap"><code>Llama-8B → 70B</code> source core (and Llama-3.1-8B official native baseline)</td></tr>
+                <tr><td class="l ind">Official Native</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3-8B-DFlash-b16" target="_blank" rel="noopener"><code>z-lab/Qwen3-8B-DFlash-b16</code></a></td><td class="l wrap">Official native baseline for <code>Qwen3-8B</code> (Table 4)</td></tr>
+                <tr><td class="l ind">Official Native</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3.5-27B-DFlash-Long" target="_blank" rel="noopener"><code>z-lab/Qwen3.5-27B-DFlash-Long</code></a></td><td class="l wrap">Official 800K native baseline for <code>Qwen3.5-27B</code>, 1.6B params (Tables 1, 4, A2)</td></tr>
+                <tr><td class="l ind">Official Native</td><td class="l"><a href="https://huggingface.co/modal-labs/Qwen3.5-35B-A3B-DFlash" target="_blank" rel="noopener"><code>modal-labs/Qwen3.5-35B-A3B-DFlash</code></a></td><td class="l wrap">Official native baseline for <code>Qwen3.5-35B-A3B</code> (Tables 1, 5)</td></tr>
+                <tr><td class="l ind">Official Native</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3.5-397B-A17B-DFlash" target="_blank" rel="noopener"><code>z-lab/Qwen3.5-397B-A17B-DFlash</code></a></td><td class="l wrap">Official 800K native baseline for <code>Qwen3.5-397B-FP8</code>, 2.5 GB (Tables 1, A2)</td></tr>
+                <tr><td class="l ind">Official Native</td><td class="l"><a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2" target="_blank" rel="noopener"><code>RadixArk/Qwen4-35B-A3B-Dflash2</code></a></td><td class="l wrap">Official native DFlash-2 baseline for <code>Qwen4-35B-A3B-FP8</code> (Tables 1, 5)</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">EAGLE-3 &amp; DSpark</td></tr>
+                <tr><td class="l ind">Source Core (EAGLE-3)</td><td class="l"><a href="https://huggingface.co/AngelSlim/Qwen3-4B_eagle3" target="_blank" rel="noopener"><code>AngelSlim/Qwen3-4B_eagle3</code></a></td><td class="l wrap">Source core for EAGLE-3 transfer to <code>Qwen3-8B</code> &amp; <code>Thinking-2507</code> (Tables 7a, A3)</td></tr>
+                <tr><td class="l ind">Source Core (EAGLE-3)</td><td class="l"><a href="https://huggingface.co/lmsys/sglang-EAGLE3-LLaMA3.1-Instruct-8B" target="_blank" rel="noopener"><code>lmsys/sglang-EAGLE3-LLaMA3.1-Instruct-8B</code></a></td><td class="l wrap">Source core for EAGLE-3 transfer to <code>Llama-3.3-70B</code> (Table 7b)</td></tr>
+                <tr><td class="l ind">Official Native (EAGLE-3)</td><td class="l"><a href="https://huggingface.co/AngelSlim/Qwen3-8B_eagle3" target="_blank" rel="noopener"><code>AngelSlim/Qwen3-8B_eagle3</code></a></td><td class="l wrap">Official EAGLE-3 native baseline for <code>Qwen3-8B</code> (Tables 1, 7a)</td></tr>
+                <tr><td class="l ind">Official Native (EAGLE-3)</td><td class="l"><a href="https://huggingface.co/lmsys/sglang-EAGLE3-LLaMA3.3-Instruct-70B" target="_blank" rel="noopener"><code>lmsys/sglang-EAGLE3-LLaMA3.3-Instruct-70B</code></a></td><td class="l wrap">Official EAGLE-3 native baseline for <code>Llama-3.3-70B</code> (Tables 1, 7b)</td></tr>
+                <tr><td class="l ind">Source Core (DSpark)</td><td class="l"><a href="https://huggingface.co/RadixArk/Qwen3.8-27B-DSpark" target="_blank" rel="noopener"><code>RadixArk/Qwen3.8-27B-DSpark</code></a></td><td class="l wrap">Source core for DSpark transfer to <code>Qwen3.5-27B / 35B-A3B / 9B</code> (Table 7c)</td></tr>
+                <tr><td class="l ind">Standalone Draft Ref.</td><td class="l"><a href="https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct" target="_blank" rel="noopener"><code>meta-llama/Llama-3.2-1B-Instruct</code></a></td><td class="l wrap">Standalone small-LM reference for <code>Llama-3.3-70B</code> concurrency (Table 4c)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>Table A7. Capture Layer IDs (<code>target_layer_ids</code>) and Training Hyperparameters per Target</summary>
+        <div class="fold-body">
+          <p class="table-foot" style="margin: 10px 0 8px;">All DFlash / EAGLE-3 / DSpark runs share identical optimization hyperparameters (AdamW $\beta_2 = 0.95$, peak LR <code>6e-4</code>, 4% warmup + cosine decay to 0.1×, <code>eff_bs = 32</code>, <code>max_length = 4096</code>, <code>num_anchors = 512</code>, 600 steps for 2K / 2400 steps for 12K). Exact capture layers and block sizes match <code>configs/presets.yaml</code> in our code repository.</p>
+          <div class="table-scroll" style="margin-top: 8px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">Target Model (Total Layers)</th>
+                  <th class="l">Reused Source Core</th>
+                  <th class="l">Target Capture Layers (<code>target_layer_ids</code>)</th>
+                  <th>Block B</th>
+                  <th class="l">Template / Sampling Mode</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="5">DFlash (8 layers from Qwen3.5 source <code>1,5,9,13,17,21,25,29</code>; 5 layers from Qwen3 <code>1,9,17,25,33</code> or Llama <code>1,8,15,22,29</code>)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-4B / 9B</strong> (32L)</td><td class="l">Qwen3.5-9B / 4B-DFlash</td><td class="l"><code>1,5,9,13,17,21,25,29</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-27B</strong> (64L)</td><td class="l">Qwen3.5-4B-DFlash</td><td class="l"><code>1,10,19,28,37,46,55,62</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-35B-A3B</strong> (40L)</td><td class="l">Qwen3.5-4B-DFlash</td><td class="l"><code>1,6,11,16,21,26,31,38</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-397B-FP8</strong> (60L)</td><td class="l">Qwen3.5-4B-DFlash</td><td class="l"><code>1,9,17,25,33,41,49,57</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen4-35B-A3B-FP8</strong> (40L)</td><td class="l">Qwen3.5-4B-DFlash</td><td class="l"><code>1,6,11,16,21,26,31,38</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-Thinking / Instruct</strong> (36L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,9,17,25,33</code></td><td>16</td><td class="l"><code>qwen3</code> / think or none</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-8B / 14B / 32B</strong> (36/40/64L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,9,17,25,33</code> / uniform 5L</td><td>16</td><td class="l"><code>qwen3</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.1-8B-Instruct</strong> (32L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,8,15,22,29</code></td><td>16</td><td class="l"><code>llama3</code> / none</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.3-70B-Instruct</strong> (80L)</td><td class="l">Llama-8B-DFlash</td><td class="l"><code>1,19,37,55,73</code></td><td>10</td><td class="l"><code>llama3</code> / none</td></tr>
+                <tr><td class="l ind"><strong>GLM-4-32B-0414</strong> (61L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,15,29,43,57</code></td><td>16</td><td class="l"><code>glm4</code> / none</td></tr>
+                <tr><td class="l ind"><strong>Gemma-3-27B-IT</strong> (62L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,15,29,43,57</code></td><td>16</td><td class="l"><code>gemma3</code> / none ($\sqrt{d_T}$ embed scale)</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="5">EAGLE-3 (standard 3 layers <code>[1, L/2-1, L-4]</code>) &amp; DSpark (5 uniform layers, B = 7)</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-8B / Thinking-2507</strong> (36L)</td><td class="l">Qwen3-4B-EAGLE3</td><td class="l"><code>1,17,32</code></td><td>Tree (7)</td><td class="l"><code>qwen3</code> / mixed or think</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.3-70B-Instruct</strong> (80L)</td><td class="l">Llama-8B-EAGLE3</td><td class="l"><code>1,39,76</code></td><td>Tree (7)</td><td class="l"><code>llama3</code> / none</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-27B / 35B / 9B</strong> (DSpark)</td><td class="l">Qwen3.8-27B-DSpark</td><td class="l"><code>5,19,33,47,61</code> (27B 5L)</td><td>7</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>Table A8. Full 4-Cell Breakdown for 2×2 Loss Study and Gradual Core Unfreezing (Section 5.1 &amp; Figure 5a)</summary>
+        <div class="fold-body">
+          <div class="table-caption" style="margin-top: 10px;"><strong>Table A8a. 2×2 Loss Objective Comparison</strong> (<code>Qwen3.5-4B → Qwen3.5-27B</code>, 2K data, interfaces-only, 3 tasks TP = 2, <code>τ / TPS</code>)</div>
+          <div class="table-scroll" style="margin-top: 6px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">Training Objective</th>
+                  <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                  <th colspan="2" class="cmid"><span>Thinking</span></th>
+                  <th rowspan="2">4-Cell Mean</th>
+                  <th rowspan="2">Step Time</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="l">Standard Decaying CE (<code>loss_type=dflash</code>)</td><td>5.60 / 322</td><td>5.13 / 288</td><td>5.58 / 308</td><td>4.54 / 244</td><td>5.21 / 290</td><td>~3.4 s</td></tr>
+                <tr><td class="l">Pure Full-Vocab Soft-KL</td><td>6.12 / 313</td><td>5.57 / 281</td><td>5.71 / 317</td><td>4.52 / 224</td><td>5.48 / 284</td><td>6.0 s</td></tr>
+                <tr class="sd"><td class="l">Pure D-PACE (Ours, FP8-compatible)</td><td>6.21 / 319</td><td>5.72 / 311</td><td>5.89 / 320</td><td>4.55 / 242</td><td>5.59 / 298</td><td>3.5 s</td></tr>
+                <tr><td class="l">D-PACE + Full-Vocab Soft-KL</td><td>6.18 / 316</td><td>5.75 / 297</td><td>5.88 / 328</td><td>4.62 / 226</td><td>5.61 / 292</td><td>6.2 s</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-caption" style="margin-top: 18px;"><strong>Table A8b. Gradual Core Unfreezing &amp; LoRA on <code>Qwen3.5-4B</code></strong> (2K data, 3 tasks TP = 1, <code>τ / TPS</code>, matching Figure 5a)</div>
+          <div class="table-scroll" style="margin-top: 6px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">Trainable Scope</th>
+                  <th colspan="2" class="cmid"><span>Non-Thinking</span></th>
+                  <th colspan="2" class="cmid"><span>Thinking</span></th>
+                  <th rowspan="2">4-Cell Mean τ</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="6">Same-Attention Transfer ($\Delta_{\mathrm{op}} \approx 0$)<span class="grp-sub">Qwen3.5-9B → Qwen3.5-4B · Unfreezing monotonically degrades</span></td></tr>
+                <tr class="sd"><td class="l ind">k = 0 (Interfaces Only)</td><td>5.77 / 644</td><td>5.01 / 568</td><td>6.16 / 692</td><td>4.29 / 460</td><td><strong>5.31</strong></td></tr>
+                <tr><td class="l ind">k = 1 (+ Unfreeze <code>layers.0</code>)</td><td>5.65 / 669</td><td>4.90 / 572</td><td>6.01 / 673</td><td>4.29 / 477</td><td>5.21</td></tr>
+                <tr><td class="l ind">k = 2 (+ Unfreeze <code>layers.0..1</code>)</td><td>5.51 / 657</td><td>4.81 / 573</td><td>6.08 / 694</td><td>4.29 / 469</td><td>5.17</td></tr>
+                <tr><td class="l ind">k = 3 (+ Unfreeze <code>layers.0..2</code>)</td><td>5.52 / 646</td><td>4.72 / 547</td><td>6.10 / 686</td><td>4.26 / 458</td><td>5.15</td></tr>
+                <tr><td class="l ind">Full Fine-Tuning (All 6 Layers)</td><td>5.51 / 595</td><td>4.71 / 480</td><td>6.01 / 693</td><td>4.17 / 457</td><td>5.10</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="6">Cross-Attention Transfer ($\Delta_{\mathrm{op}} > 0$)<span class="grp-sub">Qwen3-4B (Full) → Qwen3.5-4B (Hybrid) · Unfreezing / LoRA improves</span></td></tr>
+                <tr><td class="l ind">k = 0 (Interfaces Only)</td><td>4.16 / 535</td><td>3.76 / 437</td><td>4.55 / 547</td><td>3.40 / 387</td><td>3.97</td></tr>
+                <tr><td class="l ind">k = 1 (+ Unfreeze <code>layers.0</code>)</td><td>4.42 / 568</td><td>3.89 / 501</td><td>4.66 / 568</td><td>3.43 / 407</td><td>4.10</td></tr>
+                <tr><td class="l ind">k = 2 (+ Unfreeze <code>layers.0..1</code>)</td><td>4.32 / 661</td><td>3.87 / 497</td><td>4.58 / 569</td><td>3.47 / 420</td><td>4.06</td></tr>
+                <tr><td class="l ind">Interfaces + Core LoRA (r = 64)</td><td>4.21 / 537</td><td>4.03 / 503</td><td>4.74 / 581</td><td>3.50 / 425</td><td>4.12</td></tr>
+                <tr><td class="l ind">k = 3 (+ Unfreeze <code>layers.0..2</code>)</td><td>4.47 / 678</td><td>4.12 / 529</td><td>4.78 / 596</td><td>3.56 / 420</td><td>4.23</td></tr>
+                <tr class="sd"><td class="l ind">Full Fine-Tuning (All 5 Layers)</td><td>4.48 / 531</td><td>4.22 / 522</td><td>4.69 / 569</td><td>3.55 / 423</td><td><strong>4.24</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- Compact References -->
+      <section style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--font-sans); font-size: 13px; line-height: 1.7; color: var(--muted);">
+        <div class="section-kicker" style="margin-bottom: 10px;">References</div>
+        <ol style="margin: 0; padding-left: 20px;">
+          <li>Chen, J., Liang, Y., &amp; Liu, Z. (2026). <em>DFlash: Block Diffusion for Flash Speculative Decoding.</em> ICML 2026 (arXiv:2602.06036).</li>
+          <li>Cheng, X., Yu, X., Shao, C., et al. (2026). <em>DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation.</em> arXiv:2607.05147.</li>
+          <li><em>D-PACE: Dynamic Position-Aware Cross-Entropy for Parallel Speculative Drafting.</em> (2026). arXiv:2605.18810.</li>
+          <li>Li, Y., Wei, F., Zhang, C., &amp; Zhang, H. (2025). <em>EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test.</em> NeurIPS 2025 (arXiv:2503.01840).</li>
+          <li>Zhou, Y., Lyu, K., Rawat, A. S., et al. (2024). <em>DistillSpec: Improving Speculative Decoding via Knowledge Distillation.</em> ICLR 2024.</li>
+          <li>Liu, X., Hu, L., Bailis, P., et al. (2024). <em>Online Speculative Decoding.</em> ICML 2024.</li>
+          <li>Roeder, G., Metz, L., &amp; Kingma, D. P. (2021). <em>On Linear Identifiability of Learned Representations.</em> ICML 2021.</li>
+          <li>Park, K., Choe, Y. J., &amp; Veitch, V. (2024). <em>The Linear Representation Hypothesis and the Geometry of Large Language Models.</em> ICML 2024.</li>
+          <li>Lenc, K., &amp; Vedaldi, A. (2015). <em>Understanding Image Representations by Measuring Their Equivariance and Equivalence.</em> CVPR 2015.</li>
+          <li>Bansal, Y., Nakkiran, P., &amp; Barak, B. (2021). <em>Revisiting Model Stitching to Compare Neural Representations.</em> NeurIPS 2021.</li>
+        </ol>
+      </section>
+
+      <!-- Authors Attribution -->
+      <section id="authors" style="margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--font-sans); line-height: 1.7;">
+        <div class="section-kicker" style="margin-bottom: 6px;">Authors</div>
+        <p class="authors-list">Zhixiu Hua<sup>*</sup>, Bohan Sun<sup>*†</sup>, Yuhao Shen, Zunhai Su, Zhijin Chen</p>
+        <p class="authors-note"><sup>*</sup> Equal contribution. &nbsp; <sup>†</sup> Corresponding author.</p>
+      </section>
+
+      <!-- Citation Box -->
+      <section id="cite" class="cite-box">
+        <div class="cite-head">
+          <h4>Cited as</h4>
+          <button id="copy-bibtex" class="copy-btn" type="button">Copy</button>
+        </div>
+        <pre id="bibtex-text">@article{sharedraft2026,
+  title   = {ShareDraft: Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces},
+  author  = {Hua, Zhixiu and Sun, Bohan and Shen, Yuhao and Su, Zunhai and Chen, Zhijin},
+  year    = {2026},
+  url     = {https://lazycat1119.github.io/posts/sharedraft/en/},
+  note    = {Research Blog}
+}</pre>
+      </section>
+    </article>
+
+    <aside id="sidenote-rail" class="sidenote-rail" aria-label="Sidenotes"></aside>
+  </div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed figure">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <div id="lightbox-cap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <button id="back-top" class="back-top" type="button" title="Back to top" aria-label="Back to top">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <footer class="site-footer">
+    <div class="visitor-panel">
+      <div class="visitor-stats-row">
+        <span class="visitor-stat">Visits <strong id="vercount_value_site_pv">…</strong></span>
+        <span>·</span>
+        <span class="visitor-stat">Visitors <strong id="vercount_value_site_uv">…</strong></span>
+      </div>
+      <div id="visitor-map-slot" class="visitor-map-slot"></div>
+    </div>
+    <div class="footer-meta">
+      <span>© 2026 Brock's Blog</span>
+      <span>·</span>
+      <a href="../../../index.html">All Posts</a>
+      <span>·</span>
+      <a href="https://github.com/Lazycat1119" target="_blank" rel="noopener">@Lazycat1119</a>
+      <span>·</span>
+      <a href="../../../feed.xml" target="_blank" rel="noopener">RSS</a>
+    </div>
+  </footer>
+
+  <script src="../../../assets/visitor-map.js?v=4"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); window.dispatchEvent(new Event('resize'));"></script>
+  <script src="../../../assets/main.js?v=4"></script>
+</body>
+</html>

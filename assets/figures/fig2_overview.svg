@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="788" viewBox="0 0 1380 788">
+  <defs>
+    <style>
+      text { font-family: -apple-system, 'SF Pro Display', 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+      .halo { paint-order: stroke; stroke: #FFFFFF; stroke-width: 4.8px; stroke-linejoin: round; }
+      .halo-card { paint-order: stroke; stroke: #FAF9F6; stroke-width: 4.8px; stroke-linejoin: round; }
+    </style>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#15181C" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="tealH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A889E"/>
+      <stop offset="100%" stop-color="#1B5263"/>
+    </linearGradient>
+    <linearGradient id="tealV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3A889E"/>
+      <stop offset="100%" stop-color="#1B5263"/>
+    </linearGradient>
+    <linearGradient id="terraH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E47E5A"/>
+      <stop offset="100%" stop-color="#BA4F2C"/>
+    </linearGradient>
+    <linearGradient id="terraV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E47E5A"/>
+      <stop offset="100%" stop-color="#BA4F2C"/>
+    </linearGradient>
+    <linearGradient id="slateH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E6E9ED"/>
+      <stop offset="100%" stop-color="#D2D8DE"/>
+    </linearGradient>
+    <linearGradient id="slateV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#BAC2CA"/>
+      <stop offset="100%" stop-color="#969FA8"/>
+    </linearGradient>
+    <linearGradient id="charcoalV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4A525B"/>
+      <stop offset="100%" stop-color="#2B3138"/>
+    </linearGradient>
+    <linearGradient id="tealFadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2A6F82" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#2A6F82" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="tealFadeUp" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#2A6F82" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#2A6F82" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="terraFadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D4653F" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#D4653F" stop-opacity="0.02"/>
+    </linearGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1380" height="788" fill="#FFFFFF"/>
+  <rect x="12.00" y="12.00" width="1356.00" height="764.00" fill="#FAF9F6" stroke="#E7E3DB" stroke-width="1.1" rx="14" ry="14" filter="url(#cardShadow)"/>
+  <rect x="32.00" y="30.00" width="4.50" height="39.00" fill="#2A6F82" stroke="none" stroke-width="1.2" rx="2.2" ry="2.2"/>
+  <text x="46.00" y="46.00" font-size="17.2" font-weight="700" fill="#15181C" text-anchor="start">ShareDraft vs. Official Native Drafters Across Architectures and Drafter Families</text>
+  <text x="46.00" y="66.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="start">End-to-End Speedup over Bare Target LLM  ·  Non-Thinking T=0 on SGLang + H200  ·  Every Row Shows Source Drafter → Target LLM</text>
+  <rect x="992.00" y="30.00" width="177.14" height="24.00" fill="#E5F2F5" stroke="#2A6F82" stroke-width="1.0" rx="12.0" ry="12.0"/>
+  <text x="1080.57" y="46.00" font-size="11.3" font-weight="700" fill="#123A46" text-anchor="middle">7.2%–9.1% Native Params</text>
+  <rect x="1178.00" y="30.00" width="177.14" height="24.00" fill="#FFF6DE" stroke="#DBA232" stroke-width="1.0" rx="12.0" ry="12.0"/>
+  <text x="1266.57" y="46.00" font-size="11.3" font-weight="700" fill="#8A5A00" text-anchor="middle">0-Step / 2K Data (0.4%)</text>
+  <rect x="26.00" y="86.00" width="1328.00" height="650.00" fill="#FFFFFF" stroke="#ECE9E2" stroke-width="1.0" rx="10" ry="10"/>
+  <rect x="474.00" y="104.00" width="14.00" height="13.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.9" rx="3" ry="3"/>
+  <text x="494.00" y="115.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="start">Same-Budget Scratch (2K)</text>
+  <rect x="678.00" y="104.00" width="14.00" height="13.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="3" ry="3"/>
+  <text x="698.00" y="115.00" font-size="12.4" font-weight="700" fill="#123A46" text-anchor="start">ShareDraft (0-Step Quant / 2K Data)</text>
+  <polygon points="952.00,104.10 958.40,110.50 952.00,116.90 945.60,110.50" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="966.00" y="115.00" font-size="12.4" font-weight="600" fill="#20252B" text-anchor="start">Official Native (800K / Official)</text>
+  <text x="460.00" y="136.00" font-size="11.5" font-weight="700" text-anchor="end"><tspan fill="#7C838C">Source Drafter</tspan><tspan fill="#2A6F82"> → </tspan><tspan fill="#15181C">Target LLM</tspan></text>
+  <text x="1052.00" y="136.00" font-size="11.5" font-weight="700" fill="#525962" text-anchor="start">Speedup · TPS</text>
+  <text x="1336.00" y="136.00" font-size="11.5" font-weight="700" fill="#525962" text-anchor="end">vs. Official</text>
+  <line x1="474.00" y1="146.00" x2="474.00" y2="682.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="474.00" y="702.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="middle">0.0×</text>
+  <line x1="614.00" y1="146.00" x2="614.00" y2="682.00" stroke="#C8C3B9" stroke-width="1.4" stroke-dasharray="4,3"/>
+  <text x="614.00" y="702.00" font-size="12.4" font-weight="700" fill="#15181C" text-anchor="middle">1.0× (Bare)</text>
+  <line x1="754.00" y1="146.00" x2="754.00" y2="682.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="754.00" y="702.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="middle">2.0×</text>
+  <line x1="894.00" y1="146.00" x2="894.00" y2="682.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="894.00" y="702.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="middle">3.0×</text>
+  <line x1="1034.00" y1="146.00" x2="1034.00" y2="682.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="1034.00" y="702.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="middle">4.0×</text>
+  <line x1="474.00" y1="682.00" x2="1034.00" y2="682.00" stroke="#C8C3B9" stroke-width="1.3"/>
+  <text x="754.00" y="726.00" font-size="13.2" font-weight="600" fill="#15181C" text-anchor="middle">End-to-End Throughput Speedup (× over Bare Target LLM)</text>
+  <rect x="38.00" y="152.00" width="128.00" height="69.85" fill="#E5F2F5" stroke="#D8D3C9" stroke-width="0.8" rx="7" ry="7"/>
+  <rect x="38.00" y="152.00" width="4.50" height="69.85" fill="#2A6F82" stroke="none" stroke-width="1.2" rx="2" ry="2"/>
+  <text x="104.00" y="184.92" font-size="12.2" font-weight="700" fill="#15181C" text-anchor="middle">Quantization</text>
+  <text x="104.00" y="199.92" font-size="11.0" font-weight="500" fill="#525962" text-anchor="middle">DFlash · 0-Step</text>
+  <text x="460.00" y="166.96" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3.5-4B (BF16)</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3.5-4B-FP8</tspan></text>
+  <text x="460.00" y="181.46" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Hybrid Linear · 0-Step Direct</text>
+  <rect x="474.00" y="158.46" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="158.46" width="396.75" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <polygon points="861.77,162.26 867.97,168.46 861.77,174.66 855.57,168.46" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="172.76" font-size="12.5"><tspan font-weight="700" fill="#123A46">2.83×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">836 TPS</tspan></text>
+  <rect x="1232.00" y="157.96" width="104.00" height="21.00" fill="#FFF6DE" stroke="#DBA232" stroke-width="1.0" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="172.26" font-size="11.0" font-weight="700" fill="#8A5A00" text-anchor="middle">τ 6.38 &gt; 6.08 ★</text>
+  <text x="460.00" y="203.88" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3-4B (BF16)</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3-4B-FP8</tspan></text>
+  <text x="460.00" y="218.38" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Full Attn · 0-Step Direct</text>
+  <rect x="474.00" y="195.38" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="195.38" width="407.68" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <polygon points="880.72,199.18 886.92,205.38 880.72,211.58 874.52,205.38" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="209.68" font-size="12.5"><tspan font-weight="700" fill="#123A46">2.91×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">827 TPS</tspan></text>
+  <rect x="1232.00" y="194.88" width="104.00" height="21.00" fill="#FFF6DE" stroke="#DBA232" stroke-width="1.0" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="209.18" font-size="11.0" font-weight="700" fill="#8A5A00" text-anchor="middle">113% TPS ★</text>
+  <line x1="174.00" y1="229.85" x2="1340.00" y2="229.85" stroke="#ECE9E2" stroke-width="1.0"/>
+  <rect x="38.00" y="237.85" width="128.00" height="180.62" fill="#F4F2ED" stroke="#D8D3C9" stroke-width="0.8" rx="7" ry="7"/>
+  <rect x="38.00" y="237.85" width="4.50" height="180.62" fill="#1B5263" stroke="none" stroke-width="1.2" rx="2" ry="2"/>
+  <text x="104.00" y="326.15" font-size="12.2" font-weight="700" fill="#15181C" text-anchor="middle">Model Scale</text>
+  <text x="104.00" y="341.15" font-size="11.0" font-weight="500" fill="#525962" text-anchor="middle">DFlash · 2K</text>
+  <text x="460.00" y="252.81" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3-8B</tspan></text>
+  <text x="460.00" y="267.31" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Full Attn · 2× Scale</text>
+  <rect x="474.00" y="244.31" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="244.31" width="392.00" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="246.81" width="196.78" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="868.00" y1="254.31" x2="925.33" y2="254.31" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="931.33,248.11 937.53,254.31 931.33,260.51 925.13,254.31" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="258.61" font-size="12.5"><tspan font-weight="700" fill="#15181C">2.80×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">504 TPS</tspan></text>
+  <rect x="1232.00" y="243.81" width="104.00" height="21.00" fill="#E5F2F5" stroke="#C2DCE3" stroke-width="0.85" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="258.11" font-size="11.0" font-weight="600" fill="#123A46" text-anchor="middle">86% Off</text>
+  <text x="460.00" y="289.73" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3.5-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3.5-9B</tspan></text>
+  <text x="460.00" y="304.23" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Hybrid Linear · 2.2× Scale</text>
+  <rect x="474.00" y="281.23" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="281.23" width="455.58" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="283.73" width="207.29" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="931.58" y1="291.23" x2="977.72" y2="291.23" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="983.72,285.03 989.92,291.23 983.72,297.43 977.52,291.23" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="295.53" font-size="12.5"><tspan font-weight="700" fill="#15181C">3.25×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">589 TPS</tspan></text>
+  <rect x="1232.00" y="280.73" width="104.00" height="21.00" fill="#E5F2F5" stroke="#C2DCE3" stroke-width="0.85" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="295.03" font-size="11.0" font-weight="600" fill="#123A46" text-anchor="middle">89% Off</text>
+  <text x="460.00" y="326.65" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3.5-9B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3.5-4B</tspan></text>
+  <text x="460.00" y="341.15" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Hybrid Linear · Reverse Shrink</text>
+  <rect x="474.00" y="318.15" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="318.15" width="340.23" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="320.65" width="175.92" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="816.23" y1="328.15" x2="855.77" y2="328.15" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="861.77,321.95 867.97,328.15 861.77,334.35 855.57,328.15" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="332.45" font-size="12.5"><tspan font-weight="700" fill="#15181C">2.43×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">644 TPS</tspan></text>
+  <rect x="1232.00" y="317.65" width="104.00" height="21.00" fill="#E5F2F5" stroke="#C2DCE3" stroke-width="0.85" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="331.95" font-size="11.0" font-weight="600" fill="#123A46" text-anchor="middle">88% Off</text>
+  <text x="460.00" y="363.58" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3.5-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3.5-27B</tspan></text>
+  <text x="460.00" y="378.08" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Hybrid Linear · 6.8× Scale</text>
+  <rect x="474.00" y="355.08" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="355.08" width="475.11" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="357.58" width="235.32" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="951.11" y1="365.08" x2="972.89" y2="365.08" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="978.89,358.88 985.09,365.08 978.89,371.28 972.69,365.08" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="369.38" font-size="12.5"><tspan font-weight="700" fill="#123A46">3.39×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">319 TPS</tspan></text>
+  <rect x="1232.00" y="354.58" width="104.00" height="21.00" fill="#FFF6DE" stroke="#DBA232" stroke-width="1.0" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="368.88" font-size="11.0" font-weight="700" fill="#8A5A00" text-anchor="middle">94% · τ&gt;Off ★</text>
+  <text x="460.00" y="400.50" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3.5-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3.5-397B-FP8</tspan></text>
+  <text x="460.00" y="415.00" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Hybrid Linear · Dense→MoE (~100×)</text>
+  <rect x="474.00" y="392.00" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="392.00" width="342.36" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="394.50" width="133.64" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="818.36" y1="402.00" x2="835.82" y2="402.00" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="841.82,395.80 848.02,402.00 841.82,408.20 835.62,402.00" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="406.30" font-size="12.5"><tspan font-weight="700" fill="#15181C">2.45×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">269 TPS</tspan></text>
+  <rect x="1232.00" y="391.50" width="104.00" height="21.00" fill="#E5F2F5" stroke="#C2DCE3" stroke-width="0.85" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="405.80" font-size="11.0" font-weight="600" fill="#123A46" text-anchor="middle">93% Off</text>
+  <line x1="174.00" y1="426.46" x2="1340.00" y2="426.46" stroke="#ECE9E2" stroke-width="1.0"/>
+  <rect x="38.00" y="434.46" width="128.00" height="106.77" fill="#E5F2F5" stroke="#D8D3C9" stroke-width="0.8" rx="7" ry="7"/>
+  <rect x="38.00" y="434.46" width="4.50" height="106.77" fill="#2A6F82" stroke="none" stroke-width="1.2" rx="2" ry="2"/>
+  <text x="104.00" y="485.85" font-size="12.2" font-weight="700" fill="#15181C" text-anchor="middle">Cross-Arch</text>
+  <text x="104.00" y="500.85" font-size="11.0" font-weight="500" fill="#525962" text-anchor="middle">DFlash · 2K</text>
+  <text x="460.00" y="449.42" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3.5-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3.5-35B-A3B</tspan></text>
+  <text x="460.00" y="463.92" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Hybrid Linear · Dense → MoE</text>
+  <rect x="474.00" y="440.92" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="440.92" width="300.53" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="443.42" width="153.07" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="776.53" y1="450.92" x2="796.53" y2="450.92" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="802.53,444.72 808.73,450.92 802.53,457.12 796.33,450.92" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="455.22" font-size="12.5"><tspan font-weight="700" fill="#15181C">2.15×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">483 TPS</tspan></text>
+  <rect x="1232.00" y="440.42" width="104.00" height="21.00" fill="#E5F2F5" stroke="#C2DCE3" stroke-width="0.85" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="454.72" font-size="11.0" font-weight="600" fill="#123A46" text-anchor="middle">91% Off</text>
+  <text x="460.00" y="486.35" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3.5-4B</tspan></text>
+  <text x="460.00" y="500.85" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Full Attn → Hybrid Linear</text>
+  <rect x="474.00" y="477.85" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="477.85" width="282.64" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="480.35" width="173.81" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="758.64" y1="487.85" x2="855.77" y2="487.85" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="861.77,481.65 867.97,487.85 861.77,494.05 855.57,487.85" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="492.15" font-size="12.5"><tspan font-weight="700" fill="#15181C">2.02×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">535 TPS</tspan></text>
+  <rect x="1232.00" y="477.35" width="104.00" height="21.00" fill="#E5F2F5" stroke="#C2DCE3" stroke-width="0.85" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="491.65" font-size="11.0" font-weight="600" fill="#123A46" text-anchor="middle">73% Off</text>
+  <text x="460.00" y="523.27" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3.5-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen4-35B-A3B-FP8</tspan></text>
+  <text x="460.00" y="537.77" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Next-Gen Arch · Q3.5 → Qwen4 MoE</text>
+  <rect x="474.00" y="514.77" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="514.77" width="389.38" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="517.27" width="199.06" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <polygon points="846.97,518.57 853.17,524.77 846.97,530.97 840.77,524.77" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="529.07" font-size="12.5"><tspan font-weight="700" fill="#123A46">2.78×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">356 TPS</tspan></text>
+  <rect x="1232.00" y="514.27" width="104.00" height="21.00" fill="#FFF6DE" stroke="#DBA232" stroke-width="1.0" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="528.57" font-size="11.0" font-weight="700" fill="#8A5A00" text-anchor="middle">104% DF2 ★</text>
+  <line x1="174.00" y1="549.23" x2="1340.00" y2="549.23" stroke="#ECE9E2" stroke-width="1.0"/>
+  <rect x="38.00" y="557.23" width="128.00" height="32.92" fill="#F4F2ED" stroke="#D8D3C9" stroke-width="0.8" rx="7" ry="7"/>
+  <rect x="38.00" y="557.23" width="4.50" height="32.92" fill="#D4653F" stroke="none" stroke-width="1.2" rx="2" ry="2"/>
+  <text x="104.00" y="571.69" font-size="12.2" font-weight="700" fill="#15181C" text-anchor="middle">Cross-Family</text>
+  <text x="104.00" y="586.69" font-size="11.0" font-weight="500" fill="#525962" text-anchor="middle">DFlash · 2K</text>
+  <text x="460.00" y="572.19" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Llama-3.1-8B</tspan></text>
+  <text x="460.00" y="586.69" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Full Attn · 151K → 128K Vocab</text>
+  <rect x="474.00" y="563.69" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="563.69" width="328.49" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="566.19" width="187.71" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="804.49" y1="573.69" x2="880.96" y2="573.69" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="886.96,567.49 893.16,573.69 886.96,579.89 880.76,573.69" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="577.99" font-size="12.5"><tspan font-weight="700" fill="#15181C">2.35×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">420 TPS</tspan></text>
+  <rect x="1232.00" y="563.19" width="104.00" height="21.00" fill="#E5F2F5" stroke="#C2DCE3" stroke-width="0.85" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="577.49" font-size="11.0" font-weight="600" fill="#123A46" text-anchor="middle">80% Off</text>
+  <line x1="174.00" y1="598.15" x2="1340.00" y2="598.15" stroke="#ECE9E2" stroke-width="1.0"/>
+  <rect x="38.00" y="606.15" width="128.00" height="69.85" fill="#FDF0E8" stroke="#D8D3C9" stroke-width="0.8" rx="7" ry="7"/>
+  <rect x="38.00" y="606.15" width="4.50" height="69.85" fill="#D4653F" stroke="none" stroke-width="1.2" rx="2" ry="2"/>
+  <text x="104.00" y="639.08" font-size="12.2" font-weight="700" fill="#15181C" text-anchor="middle">EAGLE-3</text>
+  <text x="104.00" y="654.08" font-size="11.0" font-weight="500" fill="#525962" text-anchor="middle">Tree · 2K</text>
+  <text x="460.00" y="621.12" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Qwen3-4B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Qwen3-8B</tspan></text>
+  <text x="460.00" y="635.62" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Full Attn · EAGLE-3</text>
+  <rect x="474.00" y="612.62" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="612.62" width="304.25" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="615.12" width="217.43" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <polygon points="724.28,616.42 730.48,622.62 724.28,628.82 718.08,622.62" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="626.92" font-size="12.5"><tspan font-weight="700" fill="#123A46">2.17×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">389 TPS</tspan></text>
+  <rect x="1232.00" y="612.12" width="104.00" height="21.00" fill="#FFF6DE" stroke="#DBA232" stroke-width="1.0" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="626.42" font-size="11.0" font-weight="700" fill="#8A5A00" text-anchor="middle">122% Off ★</text>
+  <text x="460.00" y="658.04" font-size="12.5" text-anchor="end"><tspan font-weight="500" fill="#525962">Llama-3.1-8B</tspan><tspan font-weight="700" fill="#2A6F82"> → </tspan><tspan font-weight="700" fill="#15181C">Llama-3.3-70B</tspan></text>
+  <text x="460.00" y="672.54" font-size="11.1" font-weight="500" fill="#7C838C" text-anchor="end">Full Attn · EAGLE-3</text>
+  <rect x="474.00" y="649.54" width="560.00" height="20.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="649.54" width="375.45" height="20.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="474.00" y="652.04" width="136.82" height="15.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.85" rx="3" ry="3"/>
+  <line x1="851.45" y1="659.54" x2="926.18" y2="659.54" stroke="#20252B" stroke-width="1.3" stroke-dasharray="2.5,2.5" opacity="0.55"/>
+  <polygon points="932.18,653.34 938.38,659.54 932.18,665.74 925.98,659.54" fill="#FFFFFF" stroke="#20252B" stroke-width="2.3"/>
+  <text x="1052.00" y="663.84" font-size="12.5"><tspan font-weight="700" fill="#15181C">2.68×</tspan><tspan font-weight="500" fill="#7C838C"> · </tspan><tspan font-weight="600" fill="#525962">118 TPS</tspan></text>
+  <rect x="1232.00" y="649.04" width="104.00" height="21.00" fill="#E5F2F5" stroke="#C2DCE3" stroke-width="0.85" rx="10.5" ry="10.5"/>
+  <text x="1284.00" y="663.34" font-size="11.0" font-weight="600" fill="#123A46" text-anchor="middle">82% Off</text>
+  <text x="32.00" y="764.00" font-size="11.6" font-weight="500" fill="#7C838C" text-anchor="start" font-style="italic">★ Surpasses official native drafter (BF16 native for FP8 quantization; τ &gt; official on 27B; DFlash-2 on Qwen4; EAGLE-3 on Qwen3-8B). 397B gray bar shows random-interface baseline.</text>
+</svg>

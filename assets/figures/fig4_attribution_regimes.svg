@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="544" viewBox="0 0 1360 544">
+  <defs>
+    <style>
+      text { font-family: -apple-system, 'SF Pro Display', 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+      .halo { paint-order: stroke; stroke: #FFFFFF; stroke-width: 4.8px; stroke-linejoin: round; }
+      .halo-card { paint-order: stroke; stroke: #FAF9F6; stroke-width: 4.8px; stroke-linejoin: round; }
+    </style>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#15181C" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="tealH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A889E"/>
+      <stop offset="100%" stop-color="#1B5263"/>
+    </linearGradient>
+    <linearGradient id="tealV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3A889E"/>
+      <stop offset="100%" stop-color="#1B5263"/>
+    </linearGradient>
+    <linearGradient id="terraH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E47E5A"/>
+      <stop offset="100%" stop-color="#BA4F2C"/>
+    </linearGradient>
+    <linearGradient id="terraV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E47E5A"/>
+      <stop offset="100%" stop-color="#BA4F2C"/>
+    </linearGradient>
+    <linearGradient id="slateH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E6E9ED"/>
+      <stop offset="100%" stop-color="#D2D8DE"/>
+    </linearGradient>
+    <linearGradient id="slateV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#BAC2CA"/>
+      <stop offset="100%" stop-color="#969FA8"/>
+    </linearGradient>
+    <linearGradient id="charcoalV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4A525B"/>
+      <stop offset="100%" stop-color="#2B3138"/>
+    </linearGradient>
+    <linearGradient id="tealFadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2A6F82" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#2A6F82" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="tealFadeUp" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#2A6F82" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#2A6F82" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="terraFadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D4653F" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#D4653F" stop-opacity="0.02"/>
+    </linearGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1360" height="544" fill="#FFFFFF"/>
+  <rect x="14.00" y="14.00" width="626.00" height="516.00" fill="#FAF9F6" stroke="#E7E3DB" stroke-width="1.1" rx="14" ry="14" filter="url(#cardShadow)"/>
+  <rect x="660.00" y="14.00" width="686.00" height="516.00" fill="#FAF9F6" stroke="#E7E3DB" stroke-width="1.1" rx="14" ry="14" filter="url(#cardShadow)"/>
+  <rect x="34.00" y="32.00" width="4.50" height="39.00" fill="#2A6F82" stroke="none" stroke-width="1.2" rx="2.2" ry="2.2"/>
+  <text x="48.00" y="48.00" font-size="17.2" font-weight="700" fill="#15181C" text-anchor="start">(a) Reuse Gain Without D-PACE (2K Budget)</text>
+  <text x="48.00" y="68.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="start">Non-Thinking T=0  ·  Standard CE Reuse Delivers 70%–95% of Total Gain</text>
+  <rect x="178.00" y="122.00" width="434.00" height="336.00" fill="#FFFFFF" stroke="#ECE9E2" stroke-width="1.0" rx="8" ry="8"/>
+  <rect x="178.00" y="96.00" width="12.00" height="12.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.8" rx="2.5" ry="2.5"/>
+  <text x="195.00" y="106.50" font-size="11.8" font-weight="500" fill="#525962" text-anchor="start">Scratch (CE)</text>
+  <rect x="284.00" y="96.00" width="12.00" height="12.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="2.5" ry="2.5"/>
+  <text x="301.00" y="106.50" font-size="11.8" font-weight="700" fill="#123A46" text-anchor="start">+ ShareDraft (Standard CE)</text>
+  <rect x="472.00" y="96.00" width="12.00" height="12.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="2.5" ry="2.5"/>
+  <text x="489.00" y="106.50" font-size="11.8" font-weight="600" fill="#853116" text-anchor="start">+ D-PACE</text>
+  <line x1="178.00" y1="124.00" x2="178.00" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="178.00" y="476.00" font-size="11.8" font-weight="500" fill="#525962" text-anchor="middle">0.0</text>
+  <line x1="236.65" y1="124.00" x2="236.65" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="236.65" y="476.00" font-size="11.8" font-weight="500" fill="#525962" text-anchor="middle">1.0</text>
+  <line x1="295.30" y1="124.00" x2="295.30" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="295.30" y="476.00" font-size="11.8" font-weight="500" fill="#525962" text-anchor="middle">2.0</text>
+  <line x1="353.95" y1="124.00" x2="353.95" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="353.95" y="476.00" font-size="11.8" font-weight="500" fill="#525962" text-anchor="middle">3.0</text>
+  <line x1="412.59" y1="124.00" x2="412.59" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="412.59" y="476.00" font-size="11.8" font-weight="500" fill="#525962" text-anchor="middle">4.0</text>
+  <line x1="471.24" y1="124.00" x2="471.24" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="471.24" y="476.00" font-size="11.8" font-weight="500" fill="#525962" text-anchor="middle">5.0</text>
+  <line x1="529.89" y1="124.00" x2="529.89" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="529.89" y="476.00" font-size="11.8" font-weight="500" fill="#525962" text-anchor="middle">6.0</text>
+  <line x1="588.54" y1="124.00" x2="588.54" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="588.54" y="476.00" font-size="11.8" font-weight="500" fill="#525962" text-anchor="middle">7.0</text>
+  <line x1="178.00" y1="122.00" x2="178.00" y2="458.00" stroke="#C8C3B9" stroke-width="1.4"/>
+  <line x1="178.00" y1="458.00" x2="612.00" y2="458.00" stroke="#C8C3B9" stroke-width="1.4"/>
+  <text x="395.00" y="500.00" font-size="13.0" font-weight="600" fill="#15181C" text-anchor="middle">Acceptance Length (τ)</text>
+  <text x="166.00" y="162.60" font-size="12.4" font-weight="700" fill="#15181C" text-anchor="end">Llama-3.3-70B</text>
+  <text x="166.00" y="177.10" font-size="10.8" font-weight="500" fill="#7C838C" text-anchor="end">from Llama-3.1-8B</text>
+  <rect x="179.00" y="146.60" width="432.00" height="34.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="5" ry="5"/>
+  <rect x="178.00" y="146.60" width="105.57" height="34.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.8" rx="4.5" ry="4.5"/>
+  <rect x="283.57" y="146.60" width="102.05" height="34.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="3" ry="3"/>
+  <rect x="385.62" y="146.60" width="5.86" height="34.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="3.5" ry="3.5"/>
+  <text x="230.78" y="167.90" font-size="11.4" font-weight="600" fill="#525962" text-anchor="middle">1.80</text>
+  <text x="334.59" y="168.10" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">94.6%</text>
+  <text x="400.48" y="168.10" font-size="12.5" font-weight="700" fill="#15181C" text-anchor="start">3.64</text>
+  <text x="166.00" y="225.80" font-size="12.4" font-weight="700" fill="#15181C" text-anchor="end">Qwen4-35B-A3B</text>
+  <text x="166.00" y="240.30" font-size="10.8" font-weight="500" fill="#7C838C" text-anchor="end">from Qwen3.5-4B</text>
+  <rect x="179.00" y="209.80" width="432.00" height="34.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="5" ry="5"/>
+  <rect x="178.00" y="209.80" width="115.54" height="34.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.8" rx="4.5" ry="4.5"/>
+  <rect x="293.54" y="209.80" width="153.66" height="34.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="3" ry="3"/>
+  <rect x="447.20" y="209.80" width="15.84" height="34.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="3.5" ry="3.5"/>
+  <text x="235.77" y="231.10" font-size="11.4" font-weight="600" fill="#525962" text-anchor="middle">1.97</text>
+  <text x="370.37" y="231.30" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">90.7%</text>
+  <text x="472.03" y="231.30" font-size="12.5" font-weight="700" fill="#15181C" text-anchor="start">4.86</text>
+  <text x="166.00" y="289.00" font-size="12.4" font-weight="700" fill="#15181C" text-anchor="end">Thinking-2507</text>
+  <text x="166.00" y="303.50" font-size="10.8" font-weight="500" fill="#7C838C" text-anchor="end">from Qwen3-4B</text>
+  <rect x="179.00" y="273.00" width="432.00" height="34.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="5" ry="5"/>
+  <rect x="178.00" y="273.00" width="119.64" height="34.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.8" rx="4.5" ry="4.5"/>
+  <rect x="297.64" y="273.00" width="82.69" height="34.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="3" ry="3"/>
+  <rect x="380.34" y="273.00" width="8.80" height="34.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="3.5" ry="3.5"/>
+  <text x="237.82" y="294.30" font-size="11.4" font-weight="600" fill="#525962" text-anchor="middle">2.04</text>
+  <text x="338.99" y="294.50" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">90.4%</text>
+  <text x="398.14" y="294.50" font-size="12.5" font-weight="700" fill="#15181C" text-anchor="start">3.60</text>
+  <text x="166.00" y="352.20" font-size="12.4" font-weight="700" fill="#15181C" text-anchor="end">Qwen3.5-27B</text>
+  <text x="166.00" y="366.70" font-size="10.8" font-weight="500" fill="#7C838C" text-anchor="end">from Qwen3.5-4B</text>
+  <rect x="179.00" y="336.20" width="432.00" height="34.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="5" ry="5"/>
+  <rect x="178.00" y="336.20" width="145.45" height="34.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.8" rx="4.5" ry="4.5"/>
+  <rect x="323.45" y="336.20" width="182.98" height="34.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="3" ry="3"/>
+  <rect x="506.43" y="336.20" width="35.78" height="34.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="3.5" ry="3.5"/>
+  <text x="250.72" y="357.50" font-size="11.4" font-weight="600" fill="#525962" text-anchor="middle">2.48</text>
+  <text x="414.94" y="357.70" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">83.6%</text>
+  <text x="551.21" y="357.70" font-size="12.5" font-weight="700" fill="#15181C" text-anchor="start">6.21</text>
+  <text x="166.00" y="415.40" font-size="12.4" font-weight="700" fill="#15181C" text-anchor="end">Qwen3.5-35B-A3B</text>
+  <text x="166.00" y="429.90" font-size="10.8" font-weight="500" fill="#7C838C" text-anchor="end">from Qwen3.5-4B</text>
+  <rect x="179.00" y="399.40" width="432.00" height="34.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="5" ry="5"/>
+  <rect x="178.00" y="399.40" width="133.72" height="34.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.8" rx="4.5" ry="4.5"/>
+  <rect x="311.72" y="399.40" width="153.07" height="34.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="3" ry="3"/>
+  <rect x="464.79" y="399.40" width="66.86" height="34.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="3.5" ry="3.5"/>
+  <text x="244.86" y="420.70" font-size="11.4" font-weight="600" fill="#525962" text-anchor="middle">2.28</text>
+  <text x="388.26" y="420.90" font-size="12.4" font-weight="700" fill="#FFFFFF" text-anchor="middle">69.6%</text>
+  <text x="540.65" y="420.90" font-size="12.5" font-weight="700" fill="#15181C" text-anchor="start">6.03</text>
+  <text x="34.00" y="520.00" font-size="11.4" font-weight="500" fill="#7C838C" text-anchor="start" font-style="italic">Vanilla CE reuse also delivers 92.5% (27B 12K) and 95.2% (397B 2K) of total gain.</text>
+  <rect x="680.00" y="32.00" width="4.50" height="39.00" fill="#D4653F" stroke="none" stroke-width="1.2" rx="2.2" ry="2.2"/>
+  <text x="694.00" y="48.00" font-size="17.2" font-weight="700" fill="#15181C" text-anchor="start">(b) Interfaces-Only vs. Full-FT Regime Split</text>
+  <text x="694.00" y="68.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="start">Mean Δτ = τ(Interfaces-Only) − τ(Full-FT) Across Attention &amp; Family Regimes</text>
+  <rect x="918.00" y="122.00" width="404.00" height="336.00" fill="#FFFFFF" stroke="#ECE9E2" stroke-width="1.0" rx="8" ry="8"/>
+  <rect x="919.00" y="123.00" width="209.08" height="334.00" fill="#FDF0E8" stroke="none" stroke-width="1.2" rx="7" ry="7" opacity="0.48"/>
+  <rect x="1128.08" y="123.00" width="192.92" height="334.00" fill="#E5F2F5" stroke="none" stroke-width="1.2" rx="7" ry="7" opacity="0.52"/>
+  <rect x="930.04" y="94.00" width="186.00" height="22.00" fill="#FDF0E8" stroke="#D4653F" stroke-width="0.9" rx="11" ry="11"/>
+  <text x="1023.04" y="109.00" font-size="11.3" font-weight="700" fill="#853116" text-anchor="middle">← Full-FT Helps (Δ<tspan dy="3" font-size="76%">op</tspan><tspan dy="-3">&#8203;</tspan> &gt; 0)</text>
+  <rect x="1127.04" y="94.00" width="196.00" height="22.00" fill="#E5F2F5" stroke="#2A6F82" stroke-width="0.9" rx="11" ry="11"/>
+  <text x="1225.04" y="109.00" font-size="11.3" font-weight="700" fill="#123A46" text-anchor="middle">Interfaces-Only Wins (Δ<tspan dy="3" font-size="76%">op</tspan><tspan dy="-3">&#8203;</tspan> ≈ 0) →</text>
+  <line x1="966.48" y1="124.00" x2="966.48" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="966.48" y="476.00" font-size="11.6" font-weight="500" fill="#525962" text-anchor="middle">-0.4</text>
+  <line x1="1047.28" y1="124.00" x2="1047.28" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="1047.28" y="476.00" font-size="11.6" font-weight="500" fill="#525962" text-anchor="middle">-0.2</text>
+  <line x1="1128.08" y1="124.00" x2="1128.08" y2="456.00" stroke="#15181C" stroke-width="1.6"/>
+  <text x="1128.08" y="476.00" font-size="11.6" font-weight="700" fill="#15181C" text-anchor="middle">0.0</text>
+  <line x1="1208.88" y1="124.00" x2="1208.88" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="1208.88" y="476.00" font-size="11.6" font-weight="500" fill="#525962" text-anchor="middle">+0.2</text>
+  <line x1="1289.68" y1="124.00" x2="1289.68" y2="456.00" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="1289.68" y="476.00" font-size="11.6" font-weight="500" fill="#525962" text-anchor="middle">+0.4</text>
+  <line x1="918.00" y1="458.00" x2="1322.00" y2="458.00" stroke="#C8C3B9" stroke-width="1.3"/>
+  <text x="1120.00" y="500.00" font-size="13.0" font-weight="600" fill="#15181C" text-anchor="middle">Δ Mean τ  (Interfaces-Only − Full-FT)</text>
+  <text x="906.00" y="154.30" font-size="12.0" font-weight="600" fill="#15181C" text-anchor="end">EAGLE-3 · Llama 8B→70B*</text>
+  <line x1="1128.08" y1="150.00" x2="1301.80" y2="150.00" stroke="#2A6F82" stroke-width="3.2"/>
+  <polygon points="1310.8,150.0 1299.8,144.5 1299.8,155.5" fill="#2A6F82"/>
+  <text x="1295.80" y="141.00" font-size="11.6" font-weight="700" fill="#123A46" text-anchor="end">+2.02 (FT collapses)</text>
+  <text x="906.00" y="194.30" font-size="12.0" font-weight="600" fill="#15181C" text-anchor="end">MoE · Q3.5 4B→35B (Hybrid)</text>
+  <line x1="1128.08" y1="190.00" x2="1243.22" y2="190.00" stroke="#2A6F82" stroke-width="3.0"/>
+  <circle cx="1243.22" cy="190.00" r="9.00" fill="#2A6F82" stroke="none" stroke-width="0" opacity="0.18"/>
+  <circle cx="1243.22" cy="190.00" r="5.50" fill="#2A6F82" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="1254.22" y="194.20" font-size="12.0" font-weight="700" fill="#123A46" text-anchor="start">+0.29</text>
+  <text x="906.00" y="234.30" font-size="12.0" font-weight="600" fill="#15181C" text-anchor="end">Scale · Q3.5 4B→27B (12K)</text>
+  <line x1="1128.08" y1="230.00" x2="1213.93" y2="230.00" stroke="#2A6F82" stroke-width="3.0"/>
+  <circle cx="1213.93" cy="230.00" r="9.00" fill="#2A6F82" stroke="none" stroke-width="0" opacity="0.18"/>
+  <circle cx="1213.93" cy="230.00" r="5.50" fill="#2A6F82" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="1224.93" y="234.20" font-size="12.0" font-weight="700" fill="#123A46" text-anchor="start">+0.21</text>
+  <text x="906.00" y="274.30" font-size="12.0" font-weight="600" fill="#15181C" text-anchor="end">Shrink · Q3.5 9B→4B (Hybrid)</text>
+  <line x1="1128.08" y1="270.00" x2="1211.91" y2="270.00" stroke="#2A6F82" stroke-width="3.0"/>
+  <circle cx="1211.91" cy="270.00" r="9.00" fill="#2A6F82" stroke="none" stroke-width="0" opacity="0.18"/>
+  <circle cx="1211.91" cy="270.00" r="5.50" fill="#2A6F82" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="1222.91" y="274.20" font-size="12.0" font-weight="700" fill="#123A46" text-anchor="start">+0.21</text>
+  <line x1="678.00" y1="290.00" x2="1322.00" y2="290.00" stroke="#C8C3B9" stroke-width="1.1" stroke-dasharray="4,3"/>
+  <text x="906.00" y="314.30" font-size="12.0" font-weight="600" fill="#15181C" text-anchor="end">Heavy RL · Q3-4B→Thinking-2507</text>
+  <line x1="1128.08" y1="310.00" x2="1097.78" y2="310.00" stroke="#D4653F" stroke-width="3.0"/>
+  <circle cx="1097.78" cy="310.00" r="9.00" fill="#D4653F" stroke="none" stroke-width="0" opacity="0.18"/>
+  <circle cx="1097.78" cy="310.00" r="5.50" fill="#D4653F" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="1086.78" y="314.20" font-size="12.0" font-weight="700" fill="#853116" text-anchor="end">-0.08</text>
+  <text x="906.00" y="354.30" font-size="12.0" font-weight="600" fill="#15181C" text-anchor="end">Cross-Attn · Q3-4B→Q3.5-35B</text>
+  <line x1="1128.08" y1="350.00" x2="1081.62" y2="350.00" stroke="#D4653F" stroke-width="3.0"/>
+  <circle cx="1081.62" cy="350.00" r="9.00" fill="#D4653F" stroke="none" stroke-width="0" opacity="0.18"/>
+  <circle cx="1081.62" cy="350.00" r="5.50" fill="#D4653F" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="1070.62" y="354.20" font-size="12.0" font-weight="700" fill="#853116" text-anchor="end">-0.12</text>
+  <text x="906.00" y="394.30" font-size="12.0" font-weight="600" fill="#15181C" text-anchor="end">Cross-Attn · Q3-4B→Q3.5-4B</text>
+  <line x1="1128.08" y1="390.00" x2="1020.01" y2="390.00" stroke="#D4653F" stroke-width="3.0"/>
+  <circle cx="1020.01" cy="390.00" r="9.00" fill="#D4653F" stroke="none" stroke-width="0" opacity="0.18"/>
+  <circle cx="1020.01" cy="390.00" r="5.50" fill="#D4653F" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="1009.01" y="394.20" font-size="12.0" font-weight="700" fill="#853116" text-anchor="end">-0.27</text>
+  <text x="906.00" y="434.30" font-size="12.0" font-weight="600" fill="#15181C" text-anchor="end">Cross-Family · Q3-4B→Gemma-3</text>
+  <line x1="1128.08" y1="430.00" x2="970.52" y2="430.00" stroke="#D4653F" stroke-width="3.0"/>
+  <circle cx="970.52" cy="430.00" r="9.00" fill="#D4653F" stroke="none" stroke-width="0" opacity="0.18"/>
+  <circle cx="970.52" cy="430.00" r="5.50" fill="#D4653F" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="959.52" y="434.20" font-size="12.0" font-weight="700" fill="#853116" text-anchor="end">-0.39</text>
+  <text x="680.00" y="520.00" font-size="11.4" font-weight="500" fill="#7C838C" text-anchor="start" font-style="italic">*EAGLE-3 compares vs. 12× lower-LR Full-FT (5e-5); default Full-FT collapses completely.</text>
+</svg>

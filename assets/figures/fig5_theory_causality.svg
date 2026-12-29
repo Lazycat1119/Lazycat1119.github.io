@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="558" viewBox="0 0 1360 558">
+  <defs>
+    <style>
+      text { font-family: -apple-system, 'SF Pro Display', 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; }
+      .halo { paint-order: stroke; stroke: #FFFFFF; stroke-width: 4.8px; stroke-linejoin: round; }
+      .halo-card { paint-order: stroke; stroke: #FAF9F6; stroke-width: 4.8px; stroke-linejoin: round; }
+    </style>
+    <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#15181C" flood-opacity="0.05"/>
+    </filter>
+    <linearGradient id="tealH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3A889E"/>
+      <stop offset="100%" stop-color="#1B5263"/>
+    </linearGradient>
+    <linearGradient id="tealV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3A889E"/>
+      <stop offset="100%" stop-color="#1B5263"/>
+    </linearGradient>
+    <linearGradient id="terraH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E47E5A"/>
+      <stop offset="100%" stop-color="#BA4F2C"/>
+    </linearGradient>
+    <linearGradient id="terraV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E47E5A"/>
+      <stop offset="100%" stop-color="#BA4F2C"/>
+    </linearGradient>
+    <linearGradient id="slateH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E6E9ED"/>
+      <stop offset="100%" stop-color="#D2D8DE"/>
+    </linearGradient>
+    <linearGradient id="slateV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#BAC2CA"/>
+      <stop offset="100%" stop-color="#969FA8"/>
+    </linearGradient>
+    <linearGradient id="charcoalV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4A525B"/>
+      <stop offset="100%" stop-color="#2B3138"/>
+    </linearGradient>
+    <linearGradient id="tealFadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#2A6F82" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#2A6F82" stop-opacity="0.01"/>
+    </linearGradient>
+    <linearGradient id="tealFadeUp" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#2A6F82" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#2A6F82" stop-opacity="0.02"/>
+    </linearGradient>
+    <linearGradient id="terraFadeDown" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D4653F" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#D4653F" stop-opacity="0.02"/>
+    </linearGradient>
+    
+  </defs>
+  <rect x="0" y="0" width="1360" height="558" fill="#FFFFFF"/>
+  <rect x="14.00" y="14.00" width="646.00" height="530.00" fill="#FAF9F6" stroke="#E7E3DB" stroke-width="1.1" rx="14" ry="14" filter="url(#cardShadow)"/>
+  <rect x="680.00" y="14.00" width="666.00" height="530.00" fill="#FAF9F6" stroke="#E7E3DB" stroke-width="1.1" rx="14" ry="14" filter="url(#cardShadow)"/>
+  <rect x="34.00" y="32.00" width="4.50" height="39.00" fill="#D4653F" stroke="none" stroke-width="1.2" rx="2.2" ry="2.2"/>
+  <text x="48.00" y="48.00" font-size="17.2" font-weight="700" fill="#15181C" text-anchor="start">(a) Gradual Core Unfreezing on Qwen3.5-4B</text>
+  <text x="48.00" y="68.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="start">Identical Target &amp; 2K Pure D-PACE  ·  Direct Causal Test of Δ<tspan dy="3" font-size="76%">op</tspan><tspan dy="-3">&#8203;</tspan> ≈ 0 vs. Δ<tspan dy="3" font-size="76%">op</tspan><tspan dy="-3">&#8203;</tspan> &gt; 0</text>
+  <rect x="96.00" y="102.00" width="536.00" height="352.00" fill="#FFFFFF" stroke="#ECE9E2" stroke-width="1.0" rx="8" ry="8"/>
+  <line x1="97.00" y1="443.80" x2="631.00" y2="443.80" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="84.00" y="448.10" font-size="11.8" font-weight="500" fill="#525962" text-anchor="end">-0.3</text>
+  <line x1="97.00" y1="392.78" x2="631.00" y2="392.78" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="84.00" y="397.08" font-size="11.8" font-weight="500" fill="#525962" text-anchor="end">-0.2</text>
+  <line x1="97.00" y1="341.77" x2="631.00" y2="341.77" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="84.00" y="346.07" font-size="11.8" font-weight="500" fill="#525962" text-anchor="end">-0.1</text>
+  <line x1="97.00" y1="290.75" x2="631.00" y2="290.75" stroke="#15181C" stroke-width="1.4" opacity="0.55"/>
+  <text x="84.00" y="295.05" font-size="11.8" font-weight="700" fill="#15181C" text-anchor="end">0.0</text>
+  <line x1="97.00" y1="239.74" x2="631.00" y2="239.74" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="84.00" y="244.04" font-size="11.8" font-weight="500" fill="#525962" text-anchor="end">+0.1</text>
+  <line x1="97.00" y1="188.72" x2="631.00" y2="188.72" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="84.00" y="193.02" font-size="11.8" font-weight="500" fill="#525962" text-anchor="end">+0.2</text>
+  <line x1="97.00" y1="137.71" x2="631.00" y2="137.71" stroke="#ECE9E2" stroke-width="1.0"/>
+  <text x="84.00" y="142.01" font-size="11.8" font-weight="500" fill="#525962" text-anchor="end">+0.3</text>
+  <line x1="96.00" y1="102.00" x2="96.00" y2="454.00" stroke="#C8C3B9" stroke-width="1.4"/>
+  <line x1="96.00" y1="454.00" x2="632.00" y2="454.00" stroke="#C8C3B9" stroke-width="1.4"/>
+  <text x="40" y="278.0" font-size="13.0" font-weight="600" fill="#15181C" text-anchor="middle" transform="rotate(-90 40 278.0)">Δ Mean τ Relative to Interfaces-Only (k = 0)</text>
+  <text x="364.00" y="512.00" font-size="13.0" font-weight="600" fill="#15181C" text-anchor="middle">Number of Unfrozen Core Layers (4-Mode Mean τ)</text>
+  <line x1="138.00" y1="454.00" x2="138.00" y2="460.00" stroke="#C8C3B9" stroke-width="1.2"/>
+  <text x="138.00" y="476.00" font-size="12.6" font-weight="700" fill="#15181C" text-anchor="middle">k = 0</text>
+  <text x="138.00" y="492.00" font-size="11.6" font-weight="500" fill="#7C838C" text-anchor="middle">(Interfaces Only)</text>
+  <line x1="250.00" y1="454.00" x2="250.00" y2="460.00" stroke="#C8C3B9" stroke-width="1.2"/>
+  <text x="250.00" y="476.00" font-size="12.6" font-weight="700" fill="#15181C" text-anchor="middle">k = 1</text>
+  <text x="250.00" y="492.00" font-size="11.6" font-weight="500" fill="#7C838C" text-anchor="middle">layer</text>
+  <line x1="362.00" y1="454.00" x2="362.00" y2="460.00" stroke="#C8C3B9" stroke-width="1.2"/>
+  <text x="362.00" y="476.00" font-size="12.6" font-weight="700" fill="#15181C" text-anchor="middle">k = 2</text>
+  <text x="362.00" y="492.00" font-size="11.6" font-weight="500" fill="#7C838C" text-anchor="middle">layers</text>
+  <line x1="474.00" y1="454.00" x2="474.00" y2="460.00" stroke="#C8C3B9" stroke-width="1.2"/>
+  <text x="474.00" y="476.00" font-size="12.6" font-weight="700" fill="#15181C" text-anchor="middle">k = 3</text>
+  <text x="474.00" y="492.00" font-size="11.6" font-weight="500" fill="#7C838C" text-anchor="middle">layers</text>
+  <line x1="586.00" y1="454.00" x2="586.00" y2="460.00" stroke="#C8C3B9" stroke-width="1.2"/>
+  <text x="586.00" y="476.00" font-size="12.6" font-weight="700" fill="#15181C" text-anchor="middle">Full FT</text>
+  <text x="586.00" y="492.00" font-size="11.6" font-weight="500" fill="#7C838C" text-anchor="middle">(All layers)</text>
+  <polygon points="138.00,290.75 138.00,290.75 250.00,224.43 362.00,244.84 474.00,158.12 586.00,153.01 586.00,290.75" fill="url(#terraFadeDown)"/>
+  <polygon points="138.00,290.75 138.00,290.75 250.00,341.77 362.00,362.17 474.00,372.38 586.00,397.88 586.00,290.75" fill="url(#tealFadeUp)"/>
+  <line x1="138.00" y1="214.23" x2="586.00" y2="214.23" stroke="#6D5FA6" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.78"/>
+  <polyline points="138.00,290.75 250.00,224.43 362.00,244.84 474.00,158.12 586.00,153.01" fill="none" stroke="#D4653F" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="138.00,290.75 250.00,341.77 362.00,362.17 474.00,372.38 586.00,397.88" fill="none" stroke="#2A6F82" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="138.00" cy="290.75" r="9.50" fill="#15181C" stroke="none" stroke-width="0" opacity="0.1"/>
+  <circle cx="138.00" cy="290.75" r="5.60" fill="#15181C" stroke="#FFFFFF" stroke-width="2.0"/>
+  <polygon points="250.00,218.43 256.00,224.43 250.00,230.43 244.00,224.43" fill="#D4653F" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="250.00" y="210.43" font-size="12.0" font-weight="700" fill="#853116" text-anchor="middle" class="halo">+0.13</text>
+  <circle cx="250.00" cy="341.77" r="5.60" fill="#2A6F82" stroke="#FFFFFF" stroke-width="1.9"/>
+  <text x="250.00" y="362.77" font-size="12.0" font-weight="700" fill="#123A46" text-anchor="middle" class="halo">-0.10</text>
+  <polygon points="362.00,238.84 368.00,244.84 362.00,250.84 356.00,244.84" fill="#D4653F" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="362.00" y="265.84" font-size="12.0" font-weight="700" fill="#853116" text-anchor="middle" class="halo">+0.09</text>
+  <circle cx="362.00" cy="362.17" r="5.60" fill="#2A6F82" stroke="#FFFFFF" stroke-width="1.9"/>
+  <text x="362.00" y="383.17" font-size="12.0" font-weight="700" fill="#123A46" text-anchor="middle" class="halo">-0.14</text>
+  <polygon points="474.00,152.12 480.00,158.12 474.00,164.12 468.00,158.12" fill="#D4653F" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="474.00" y="144.12" font-size="12.0" font-weight="700" fill="#853116" text-anchor="middle" class="halo">+0.26</text>
+  <circle cx="474.00" cy="372.38" r="5.60" fill="#2A6F82" stroke="#FFFFFF" stroke-width="1.9"/>
+  <text x="474.00" y="393.38" font-size="12.0" font-weight="700" fill="#123A46" text-anchor="middle" class="halo">-0.16</text>
+  <polygon points="586.00,147.01 592.00,153.01 586.00,159.01 580.00,153.01" fill="#D4653F" stroke="#FFFFFF" stroke-width="1.7"/>
+  <text x="586.00" y="139.01" font-size="12.0" font-weight="700" fill="#853116" text-anchor="middle" class="halo">+0.27</text>
+  <circle cx="586.00" cy="397.88" r="5.60" fill="#2A6F82" stroke="#FFFFFF" stroke-width="1.9"/>
+  <text x="586.00" y="418.88" font-size="12.0" font-weight="700" fill="#123A46" text-anchor="middle" class="halo">-0.21</text>
+  <polygon points="586.00,208.23 592.00,214.23 586.00,220.23 580.00,214.23" fill="#6D5FA6" stroke="#FFFFFF" stroke-width="1.6"/>
+  <rect x="404.00" y="224.23" width="174.00" height="22.00" fill="#F1EDF9" stroke="#6D5FA6" stroke-width="0.9" rx="11" ry="11"/>
+  <text x="491.00" y="239.23" font-size="11.3" font-weight="700" fill="#6D5FA6" text-anchor="middle">LoRA (r=64): +0.15 (4.12)</text>
+  <rect x="480.00" y="107.01" width="108.00" height="22.00" fill="#FDF0E8" stroke="#D4653F" stroke-width="0.9" rx="11" ry="11"/>
+  <text x="534.00" y="122.01" font-size="11.4" font-weight="700" fill="#853116" text-anchor="middle">3.97 → 4.24</text>
+  <rect x="480.00" y="425.88" width="108.00" height="22.00" fill="#E5F2F5" stroke="#2A6F82" stroke-width="0.9" rx="11" ry="11"/>
+  <text x="534.00" y="440.88" font-size="11.4" font-weight="700" fill="#123A46" text-anchor="middle">5.31 → 5.10</text>
+  <rect x="110.00" y="114.00" width="294.00" height="46.00" fill="#FDF0E8" stroke="#D4653F" stroke-width="1.1" rx="8" ry="8"/>
+  <text x="121.00" y="132.00" font-size="12.1" font-weight="700" fill="#853116" text-anchor="start">Cross-Attn: Q3-4B → Q3.5-4B (Δ<tspan dy="3" font-size="76%">op</tspan><tspan dy="-3">&#8203;</tspan> &gt; 0)</text>
+  <text x="121.00" y="149.00" font-size="11.6" font-weight="500" fill="#525962" text-anchor="start">Unfreezing core steadily helps (+0.27 τ)</text>
+  <rect x="110.00" y="396.00" width="294.00" height="46.00" fill="#E5F2F5" stroke="#2A6F82" stroke-width="1.1" rx="8" ry="8"/>
+  <text x="121.00" y="414.00" font-size="12.1" font-weight="700" fill="#123A46" text-anchor="start">Same-Arch: Q3.5-9B → Q3.5-4B (Δ<tspan dy="3" font-size="76%">op</tspan><tspan dy="-3">&#8203;</tspan> ≈ 0)</text>
+  <text x="121.00" y="431.00" font-size="11.6" font-weight="500" fill="#525962" text-anchor="start">Unfreezing core erodes prior (−0.21 τ)</text>
+  <rect x="700.00" y="32.00" width="4.50" height="39.00" fill="#2A6F82" stroke="none" stroke-width="1.2" rx="2.2" ry="2.2"/>
+  <text x="714.00" y="48.00" font-size="17.2" font-weight="700" fill="#15181C" text-anchor="start">(b) Causal Verification on Qwen3.5-27B</text>
+  <text x="714.00" y="68.00" font-size="12.4" font-weight="500" fill="#525962" text-anchor="start">Qwen3.5-4B Core → Qwen3.5-27B  ·  Identical 131M Interfaces &amp; 600-Step D-PACE</text>
+  <rect x="700.00" y="102.00" width="626.00" height="178.00" fill="#FFFFFF" stroke="#ECE9E2" stroke-width="1.0" rx="10" ry="10"/>
+  <text x="718.00" y="127.00" font-size="13.6" font-weight="700" fill="#15181C" text-anchor="start">End-to-End Core Necessity</text>
+  <text x="914.00" y="127.00" font-size="11.6" font-weight="500" fill="#7C838C" text-anchor="start">·  Live 27B Non-Thinking T=0</text>
+  <rect x="1188.00" y="111.00" width="120.00" height="22.00" fill="#FFF6DE" stroke="#DBA232" stroke-width="1.0" rx="11.0" ry="11.0"/>
+  <text x="1248.00" y="126.00" font-size="11.0" font-weight="700" fill="#8A5A00" text-anchor="middle">3.6× vs. Random</text>
+  <text x="896.00" y="165.00" font-size="12.0" font-weight="700" fill="#15181C" text-anchor="end">ShareDraft (Reused 4B Core)</text>
+  <rect x="908.00" y="148.00" width="268.00" height="26.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="5" ry="5"/>
+  <rect x="908.00" y="148.00" width="244.75" height="26.00" fill="url(#tealH)" stroke="none" stroke-width="0" rx="5" ry="5"/>
+  <text x="1161.75" y="165.00" font-size="12.0" font-weight="700" fill="#123A46" text-anchor="start">τ = 6.21 (319 TPS)</text>
+  <text x="896.00" y="206.00" font-size="12.0" font-weight="500" fill="#525962" text-anchor="end">Matched-Size Scratch (582M)</text>
+  <rect x="908.00" y="189.00" width="268.00" height="26.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="5" ry="5"/>
+  <rect x="908.00" y="189.00" width="111.14" height="26.00" fill="url(#slateV)" stroke="#969FA8" stroke-width="0.7" rx="5" ry="5"/>
+  <text x="1028.14" y="206.00" font-size="12.0" font-weight="500" fill="#525962" text-anchor="start">τ = 2.82 (158 TPS)</text>
+  <text x="896.00" y="247.00" font-size="12.0" font-weight="500" fill="#525962" text-anchor="end">Random Core + Same Interfaces</text>
+  <rect x="908.00" y="230.00" width="268.00" height="26.00" fill="#F2F0EB" stroke="none" stroke-width="1.2" rx="5" ry="5"/>
+  <rect x="908.00" y="230.00" width="68.58" height="26.00" fill="url(#slateH)" stroke="#969FA8" stroke-width="0.7" rx="5" ry="5"/>
+  <text x="985.58" y="247.00" font-size="12.0" font-weight="500" fill="#7C838C" text-anchor="start">τ = 1.74 (102 TPS)</text>
+  <rect x="700.00" y="296.00" width="626.00" height="228.00" fill="#FFFFFF" stroke="#ECE9E2" stroke-width="1.0" rx="10" ry="10"/>
+  <text x="718.00" y="321.00" font-size="13.6" font-weight="700" fill="#15181C" text-anchor="start">Target Steering at Disagreement Steps</text>
+  <text x="978.00" y="321.00" font-size="11.8" font-weight="500" fill="#7C838C" text-anchor="start">291 tokens where 4B ≠ 27B</text>
+  <rect x="900.00" y="336.00" width="11.00" height="11.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="2.5" ry="2.5"/>
+  <text x="916.00" y="345.50" font-size="11.4" font-weight="700" fill="#123A46" text-anchor="start">Matches 27B Target</text>
+  <rect x="1046.00" y="336.00" width="11.00" height="11.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="2.5" ry="2.5"/>
+  <text x="1062.00" y="345.50" font-size="11.4" font-weight="600" fill="#853116" text-anchor="start">Sticks to 4B Source</text>
+  <rect x="1188.00" y="336.00" width="11.00" height="11.00" fill="#F2F0EB" stroke="#D8D3C9" stroke-width="0.8" rx="2.5" ry="2.5"/>
+  <text x="1204.00" y="345.50" font-size="11.4" font-weight="500" fill="#7C838C" text-anchor="start">Other</text>
+  <text x="888.00" y="379.00" font-size="12.0" font-weight="500" fill="#525962" text-anchor="end">Unaligned 4B Source</text>
+  <rect x="900.00" y="362.00" width="300.00" height="26.00" fill="#F2F0EB" stroke="#D8D3C9" stroke-width="0.75" rx="5" ry="5"/>
+  <rect x="900.00" y="362.00" width="71.10" height="26.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="972.60" y="362.00" width="190.80" height="26.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="3.5" ry="3.5"/>
+  <text x="935.55" y="379.00" font-size="11.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">23.7%</text>
+  <text x="1068.00" y="379.00" font-size="11.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">63.6%</text>
+  <rect x="1214.00" y="363.00" width="92.00" height="24.00" fill="#FAF9F6" stroke="#D8D3C9" stroke-width="1.1" rx="12" ry="12"/>
+  <text x="1260.00" y="379.00" font-size="11.6" font-weight="600" fill="#525962" text-anchor="middle">SR 0.27</text>
+  <text x="888.00" y="421.00" font-size="12.0" font-weight="500" fill="#525962" text-anchor="end">0-Step Closed-Form GLS</text>
+  <rect x="900.00" y="404.00" width="300.00" height="26.00" fill="#F2F0EB" stroke="#D8D3C9" stroke-width="0.75" rx="5" ry="5"/>
+  <rect x="900.00" y="404.00" width="85.50" height="26.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="987.00" y="404.00" width="70.20" height="26.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="3.5" ry="3.5"/>
+  <text x="942.75" y="421.00" font-size="11.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">28.5%</text>
+  <text x="1022.10" y="421.00" font-size="11.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">23.4%</text>
+  <rect x="1214.00" y="405.00" width="92.00" height="24.00" fill="#FAF9F6" stroke="#D8D3C9" stroke-width="1.1" rx="12" ry="12"/>
+  <text x="1260.00" y="421.00" font-size="11.6" font-weight="600" fill="#525962" text-anchor="middle">SR 0.55</text>
+  <text x="888.00" y="463.00" font-size="12.0" font-weight="700" fill="#15181C" text-anchor="end">ShareDraft (Interfaces Only)</text>
+  <rect x="900.00" y="446.00" width="300.00" height="26.00" fill="#F2F0EB" stroke="#D8D3C9" stroke-width="0.75" rx="5" ry="5"/>
+  <rect x="900.00" y="446.00" width="175.20" height="26.00" fill="url(#tealH)" stroke="none" stroke-width="1.2" rx="4.5" ry="4.5"/>
+  <rect x="1076.70" y="446.00" width="82.50" height="26.00" fill="url(#terraH)" stroke="none" stroke-width="1.2" rx="3.5" ry="3.5"/>
+  <text x="987.60" y="463.00" font-size="11.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">58.4%</text>
+  <text x="1117.95" y="463.00" font-size="11.8" font-weight="700" fill="#FFFFFF" text-anchor="middle">27.5%</text>
+  <rect x="1214.00" y="447.00" width="92.00" height="24.00" fill="#E5F2F5" stroke="#2A6F82" stroke-width="1.1" rx="12" ry="12"/>
+  <text x="1260.00" y="463.00" font-size="11.6" font-weight="700" fill="#123A46" text-anchor="middle">SR 0.68 ↑</text>
+  <rect x="716.00" y="488.00" width="594.00" height="24.00" fill="#FAF9F6" stroke="#E7E3DB" stroke-width="0.8" rx="6" ry="6"/>
+  <text x="1013.00" y="504.00" font-size="11.2" font-weight="500" fill="#525962" text-anchor="middle">Causal checks: Randomizing core drops 1st-token acc 89.8% → 0.0%  ·  Shuffling target hidden states → 4.6%</text>
+</svg>

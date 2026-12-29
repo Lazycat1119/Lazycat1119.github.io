@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShareDraft：大模型的草稿模型，需要每次都从头训吗？ · Brock's Blog</title>
+  <meta name="description" content="ShareDraft: Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces. 复用现成 4B 草稿中间层，仅微调不到原生草稿 10% 的三端线性接口参数与 2K–12K 目标自生成样本，跨量化、后训练、规模、架构与模型家族恢复接近原生加速。">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="ShareDraft：大模型的草稿模型，需要每次都从头训吗？">
+  <meta property="og:description" content="Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces">
+  <meta property="og:url" content="https://lazycat1119.github.io/posts/sharedraft/">
+  <meta property="og:image" content="https://lazycat1119.github.io/assets/figures/fig1_hero.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="Brock's Blog RSS" href="../../feed.xml">
+  <link rel="alternate" hreflang="en" href="https://lazycat1119.github.io/posts/sharedraft/en/">
+  <script>
+    (function(){
+      var t=localStorage.getItem('blog-theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+      localStorage.setItem('blog-lang','zh');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="../../assets/style.css?v=6">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="../../index.html">
+        <span class="brand-mark">B</span>
+        <span>Brock's Blog</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../../index.html" class="active">文章</a>
+        <a href="../../archive.html">归档</a>
+        <a href="../../about.html">关于</a>
+      </nav>
+      <div class="header-utils">
+        <a class="icon-btn" href="https://github.com/Lazycat1119" target="_blank" rel="noopener" title="GitHub (@Lazycat1119)" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.7 5.39-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+        <a class="icon-btn" href="../../feed.xml" target="_blank" rel="noopener" title="RSS Feed" aria-label="RSS Feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2" fill="currentColor"/></svg>
+        </a>
+        <button id="lang-toggle" class="lang-btn" type="button" data-alt-url="en/index.html" title="Switch to English">EN</button>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme"></button>
+      </div>
+    </div>
+    <div id="reading-progress" class="reading-progress"></div>
+  </header>
+
+  <section class="post-header-band">
+    <div class="post-header-inner">
+      <h1 class="post-title">ShareDraft：大模型的草稿模型，需要每次都从头训吗？</h1>
+      <p class="post-subtitle">Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces</p>
+      <div class="byline-bar">
+        <div class="byline-col">
+          <span class="byline-label">发布日期</span>
+          <span class="byline-value">2026-12-28</span>
+        </div>
+        <div class="byline-col">
+          <span class="byline-label">阅读时间</span>
+          <span class="byline-value">约 18 分钟 · 6,200 字</span>
+        </div>
+        <div class="byline-col">
+          <span class="byline-label">阅读量</span>
+          <span class="byline-value"><span id="vercount_value_page_pv">…</span></span>
+        </div>
+      </div>
+      <div class="byline-links">
+        <a class="action-pill" href="https://github.com/Lazycat1119/ShareDraft" target="_blank" rel="noopener">GitHub 代码 ↗</a>
+        <span class="action-pill is-placeholder" aria-disabled="true">arXiv 论文（即将上线）</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="article-grid">
+    <!-- Left Sticky Folding Numbered TOC (Husky'Log style) -->
+    <aside class="toc-rail" aria-label="目录">
+      <div class="toc-title">目录</div>
+      <ul class="toc-list">
+        <li class="toc-item open">
+          <a href="#intro"><span class="toc-num">0</span><span>问题与核心假设</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#theory"><span class="toc-num">1</span><span>理论分析</span></a>
+          <ul class="toc-sub">
+            <li><a href="#sec-1-1">1.1 误差拆分</a></li>
+            <li><a href="#sec-1-2">1.2 线性对齐与回归偏差</a></li>
+          </ul>
+        </li>
+        <li class="toc-item">
+          <a href="#method"><span class="toc-num">2</span><span>具体方法</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#setup"><span class="toc-num">3</span><span>实验设置与训练开销</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#results"><span class="toc-num">4</span><span>实验结果</span></a>
+          <ul class="toc-sub">
+            <li><a href="#sec-4-1">4.1 官方对照总览</a></li>
+            <li><a href="#sec-4-2">4.2 不同量化方式</a></li>
+            <li><a href="#sec-4-3">4.3 不同后训练版本</a></li>
+            <li><a href="#sec-4-4">4.4 模型规模与多并发</a></li>
+            <li><a href="#sec-4-5">4.5 跨架构与跨家族</a></li>
+            <li><a href="#sec-4-6">4.6 EAGLE-3 与 DSpark</a></li>
+          </ul>
+        </li>
+        <li class="toc-item">
+          <a href="#ablation"><span class="toc-num">5</span><span>消融与机理验证</span></a>
+          <ul class="toc-sub">
+            <li><a href="#sec-5-1">5.1 消融实验</a></li>
+            <li><a href="#sec-5-2">5.2 机理与边界验证</a></li>
+          </ul>
+        </li>
+        <li class="toc-item">
+          <a href="#shared-deploy"><span class="toc-num">6</span><span>开销与多模型共享</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#related"><span class="toc-num">7</span><span>相关工作与边界</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#conclusion"><span class="toc-num">8</span><span>小结与局限</span></a>
+        </li>
+        <li class="toc-item">
+          <a href="#appendix"><span class="toc-num">A</span><span>附录补充结果</span></a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Center Reading Column -->
+    <article class="post-body">
+      <details class="mobile-toc">
+        <summary>目录</summary>
+        <ul>
+          <li><a href="#intro">0. 问题与核心假设</a></li>
+          <li><a href="#theory">1. 理论分析</a></li>
+          <li><a href="#method">2. 具体方法</a></li>
+          <li><a href="#setup">3. 实验设置与训练开销</a></li>
+          <li><a href="#results">4. 实验结果（量化 / 后训练 / 规模 / 跨架构 / 框架）</a></li>
+          <li><a href="#ablation">5. 消融实验与机理验证</a></li>
+          <li><a href="#shared-deploy">6. 训练开销与多模型共享部署</a></li>
+          <li><a href="#related">7. 相关工作与边界</a></li>
+          <li><a href="#conclusion">8. 小结与局限</a></li>
+          <li><a href="#appendix">附录 A. 补充实验结果</a></li>
+        </ul>
+      </details>
+
+      <div id="intro">
+        <p>在投机采样（Speculative Decoding）的实际落地中，每当上游发布一个新模型——哪怕只是换了量化格式、多跑了一轮后训练，或者从 4B 扩到 27B——通常的做法都是把对应的草稿模型（drafter）从头重训一遍。以并行草稿框架 DFlash 为例，官方论文的标准配置大约需要 800K 条目标模型自生成样本训 6 个 epoch。对算力有限的实验室或需要频繁迭代微调模型的团队来说，这个成本并不低，往往模型刚调完一版，配套的草稿还来不及训好。</p>
+
+        <p>围绕“草稿模型能否跨目标模型复用”，我们从三条递进的假设出发：</p>
+
+        <div class="hyp-block">
+          <ol>
+            <li><strong>功能分离</strong>：依附于目标模型隐状态的草稿模型，在功能上承担两项相对独立的工作——一是坐标系转换（把目标模型的词嵌入与多层隐状态映入草稿空间，计算后再映回目标模型的 <code>lm_head</code>），二是局部续写（基于局部上下文顺势预测接下来的 $B$ 个 token，即短步长局部马尔可夫建模）。</li>
+            <li><strong>模块分工</strong>：在功能分离之上，这两项工作由网络中的不同参数各自承载——外围的输入、上下文与输出投影层负责坐标系转换，中间若干层注意力与前馈网络负责局部续写。</li>
+            <li><strong>局部续写可复用</strong>：局部续写这种短步长条件预测能力本身可以跨不同目标模型复用（涵盖量化格式、后训练版本、参数规模乃至架构与模型家族）。结合前两条假设，既然这种能力可以跨模型复用、又集中在中间层承载，那么中间层参数本身也就有了跨模型复用的可能；换到新目标模型时，主要只需重新对齐外围的线性接口。</li>
+          </ol>
+        </div>
+
+        <p>基于这三条假设，我们提出 <strong>ShareDraft</strong>：直接复用一个现成的 4B 草稿中间层，在外围接入三个经简单闭式初始化的无偏置线性接口，只微调不到原生草稿 <strong>10%</strong> 的接口参数，并用 <strong>2K–12K 条目标自生成样本</strong>（对比官方 800K，按总样本次数折算仅占 <strong>0.40%–1.60%</strong>）完成接口对齐<span class="sidenote-ref" data-note="1">[1]</span>。为了检验上述假设是否成立以及适用边界在哪里，我们沿迁移跨度由近及远设计了一组对照实验——从不同量化格式、不同后训练版本，到跨参数规模（8B/9B/27B/70B/397B）、跨架构与跨模型家族，再延伸至 DFlash、EAGLE-3 与 DSpark 三种草稿框架，并配合随机中间层替换、分歧步转向与逐层放开中间层等因果检验。</p>
+
+        <p>实验结果基本印证了上述假设：在各个跨目标维度和三种框架上，只对齐外围线性接口就能稳定恢复接近官方原生草稿的加速，且主要收益来自中间层复用本身；同时也看清了边界——同注意力结构下保持中间层不动往往优于同预算全参微调，而跨注意力或跨模型家族时适度放开中间层还能进一步补齐差距。由此来看，或许未来草稿模型并不总需要随每次模型更新从头重训——借助少量现成的通用草稿核心与轻量接口适配，团队也有机会以较低的数据与算力成本快速跟进新模型；在推理部署侧，复用更轻量的中间层还能让 27B 多并发吞吐反超官方原生草稿，并顺带支持一份核心同时服务多个目标模型，减少多模型部署时的草稿显存开销。</p>
+
+        <div id="note-1" class="sidenote-inline">
+          常规 2K 档：2,048 条唯一回复（占 800K 的 0.26%），固定训 600 步（eff_bs = 32），累计 19,200 次样本前向（占官方 4.8M 次的 0.40%，即 1/250）；27B 12K 放大档为 11,997 条回复、2,400 步、76,800 次前向（占官方 1.60%）。
+        </div>
+
+        <figure class="post-figure hero-figure">
+          <div class="figure-frame">
+            <span class="zoom-hint">点击放大</span>
+            <img src="../../assets/figures/fig1_hero.jpg" alt="ShareDraft overview">
+          </div>
+          <figcaption><strong>图 1　ShareDraft 总体框架与四大复用维度。</strong>(a) 将草稿分解为可复用的中间局部续写核心与外围三个无偏置线性接口（<code>emb_proj</code>、<code>fc</code>、<code>out_proj</code>），推理时直接复用目标模型的 <code>embed_tokens</code> 与 <code>lm_head</code>；(b) 一份共享核心可在量化场景 0 步直挂，或在后训练、模型规模与跨架构家族上用少量目标自生成数据对齐复用。</figcaption>
+        </figure>
+      </div>
+
+      <!-- ==================== SECTION 1 ==================== -->
+      <h2 id="theory"><span class="sec-no">1</span>理论分析</h2>
+
+      <p>按照前两条假设，记目标模型在位置 $t$ 的当前 token 为 $y_t$、抽取的多层隐状态拼接为 $s_t$、目标模型输出头为 $H_T$，草稿模型的条件预测可写作</p>
+
+      <div class="math-display">
+        $$q(y_{t+1:t+B} \mid s_t, y_t) = \mathrm{Softmax}\!\left(H_T A_{\mathrm{out}}\, f_S\big(A_{\mathrm{ctx}}(s_t),\, A_{\mathrm{emb}}(y_t)\big)\right) \tag{1}$$
+      </div>
+
+      <p>其中 $f_S$ 是从源草稿直接复用的中间层（参数保持不变），外围 $A = (A_{\mathrm{emb}}, A_{\mathrm{ctx}}, A_{\mathrm{out}})$ 是按新目标模型配置的三个无偏置线性矩阵。</p>
+
+      <h3 id="sec-1-1"><span class="sec-no">1.1</span>误差拆分</h3>
+
+      <p>设在目标模型 $T$ 上从头训练所能得到的最优草稿为 $(f^*, A^*)$，保持 $f_S$ 不动时理论上能找到的最优外围接口为 $A_S^*$，实际学出的接口为 $\hat{A}$。在总损失差中一加一减 $L(f_S, A_S^*)$，得到不含近似的精确恒等式</p>
+
+      <div class="math-display">
+        $$L(f_S, \hat{A}) - L(f^*, A^*) = \underbrace{\big[L(f_S, A_S^*) - L(f^*, A^*)\big]}_{\Delta_{\mathrm{op}}} + \underbrace{\big[L(f_S, \hat{A}) - L(f_S, A_S^*)\big]}_{\Delta_{\mathrm{iface}}} \tag{2}$$
+      </div>
+
+      <p>$\Delta_{\mathrm{op}}$ 衡量中间层本身的差距，即外围接口哪怕做到理论满分，老中间层 $f_S$ 相对目标理想中间层 $f^*$ 还差多少。由于草稿只执行短步长条件局部预测，只要源、目标模型在对齐坐标后的局部接龙规律接近（例如同系列量化、扩缩尺寸、注意力类型一致的 MoE），$\Delta_{\mathrm{op}} \approx 0$，不动中间层几乎不损上限，在小数据下反而能避免全参微调破坏原有先验。相反，当底层注意力机制切换（如纯 Full Attention 到 Hybrid Linear）或跨了独立模型家族与词表时，$\Delta_{\mathrm{op}} > 0$，此时适度放开中间层或叠加轻量 LoRA 会带来额外收益。$\Delta_{\mathrm{iface}}$ 衡量外围接口没学好的差距，随机初始化接口或纯离线特征匹配都会把这一项放大。</p>
+
+      <h3 id="sec-1-2"><span class="sec-no">1.2</span>线性对齐与特征回归偏差</h3>
+
+      <p>依据表示的线性可辨识性结果（Roeder et al., ICML 2021；Park et al., ICML 2024），共享大部分词表的自回归模型之间近似存在固定线性隐空间对应。再结合词频对 <code>lm_head</code> 噪声方差的影响（Bangachev et al., 2026）<span class="sidenote-ref" data-note="2">[2]</span>，出口矩阵在几何上须沿伴随方向拟合 $H_T A_{\mathrm{out}} \approx H_S$（不能写反转置），并按词频加权作广义最小二乘（GLS）。</p>
+
+      <div id="note-2" class="sidenote-inline">
+        Softmax 的一般线性对称群 $GL(d)$ 满足 $H \mapsto HR, \psi \mapsto R^{-1}\psi$，因此输出投影 $A_{\mathrm{out}}$ 在伴随方向上求解 $H_T A_{\mathrm{out}} \approx H_S$；写反转置 $H_T^\top$ 会在 0 步初始化上直接掉点甚至训崩（见表 9）。
+      </div>
+
+      <p>如果只拿一批文本同时过源模型 $S$ 和目标模型 $T$ 做离线成对特征回归，而不看目标模型输出，求得的上下文矩阵相对真实最优解存在固定偏差</p>
+
+      <div class="math-display">
+        $$\hat{A}_{\mathrm{ctx}}^{\mathrm{pair}} - A_{\mathrm{ctx}}^{T} = \mathbb{E}\big[(c_S - c_T)\,\phi_T^\top\big]\,\Sigma_{\phi_T}^{-1} \tag{3}$$
+      </div>
+
+      <p>只要目标大模型 $T$ 与源小模型 $S$ 能力存在差异（$c_S \neq c_T$），纯特征回归就会把大模型预测往小模型方向拉偏。因此，闭式解应当只用于 0 步初始化压低 $\Delta_{\mathrm{iface}}$，再用目标模型自生成的少量回复端到端微调接口，消去 $(c_S - c_T)$ 引起的偏差。</p>
+
+      <!-- ==================== SECTION 2 ==================== -->
+      <h2 id="method"><span class="sec-no">2</span>具体方法</h2>
+
+      <p>整个适配流程分为三步，推理时不改动目标模型权重。第一步，在源草稿外围接入三个无偏置线性接口，包括输入端 <code>emb_proj</code>（$d_T \to d_S$）、上下文端 <code>fc</code>（$k d_T \to d_S$）与输出端 <code>out_proj</code>（$d_S \to d_T$），中间层参数保持不变。第二步，用 512 条与训练集严格互斥的独立 prompt 做闭式初始化，<code>emb_proj</code> 与 <code>fc</code> 采用文档级 80/20 交叉验证岭回归，<code>out_proj</code> 按词频加权 GLS 沿伴随方向拟合；由于跨尺寸或跨架构迁移时目标隐状态幅值可能相差一个量级，开训前按全局标量把 <code>fc</code> 的 Frobenius 范数缩回原草稿 $\|\mathrm{fc}_{\mathrm{src}}\|_F$（其后紧接 RMSNorm，前向数学等价但可防止范数膨胀阻塞 AdamW 优化）。第三步，保持中间层参数逐比特不变（导出前逐张量校验差值严格为 0），仅用目标模型自生成的少量回复更新三个线性接口与 <code>hidden_norm</code>；遇到 $\Delta_{\mathrm{op}} > 0$ 的跨注意力或跨家族迁移时，可按需在中间层叠加轻量 LoRA 或放开前几层。</p>
+
+      <!-- ==================== SECTION 3 ==================== -->
+      <h2 id="setup"><span class="sec-no">3</span>实验设置与训练开销</h2>
+
+      <p>校准集与主训练集（DS1）均从公开数据集 <code>Open-PerfectBlend</code> 与 <code>UltraChat-200k</code> 去污采样（对全部评测集做精确匹配、13-gram 与代码函数名过滤）。前 512 条独立 prompt 专用于闭式初始化（与训练集重合率 0%），后续样本由每个目标模型按贪心解码自生成回复；混合思考模型按 50% 思考与 50% 非思考生成。为验证结论不依赖特定语料，消融中另构造了完全独立的第二套训练集 DS2（<code>OpenThoughts + CodeAlpaca</code>）。需要说明的是，本文全部实验只使用了上述公开开源数据集，并没有依赖企业内部的高质量私有语料，即便如此在后续多组对照中依然能逼近不少官方与大厂发布的原生草稿效果。</p>
+
+      <p>训练超参对齐公开 DFlash / SpecForge 口径：<code>max_length = 4096</code>、<code>num_anchors = 512</code>、<code>block_size = 16</code>（Llama 源为 10，DSpark 为 7）、<code>eff_bs = 32</code>、学习率 <code>6e-4</code>、cosine 衰减（4% warmup）、AdamW（$\beta_2 = 0.95$）。主表统一采用纯 <code>D-PACE</code> 损失（$\alpha = 0.5, \gamma = 7.0$），第 5 节同步给出完全不加 D-PACE、退回原版交叉熵（CE）的完整对照。复用源草稿均采用开源社区公开权重（全部官方目标模型与草稿模型的完整 Checkpoint 来源见<a href="#appendix">附录表 A6</a>）。</p>
+
+      <p>全部评测统一在 SGLang + H200 下采用长生成配置（<code>max_new_tokens = 4096</code>，<code>context_length = 8192</code>），单请求 <code>BS = 1</code> 实测平均接受长度 $\tau$ 与真实吞吐 TPS（记为 <code>τ / TPS</code>）；多并发评测在固定同一批 32 道 GSM8K 题上测 <code>BS = 1 / 4 / 8 / 16</code>。正文主表统一在 3 项标准子集（GSM8K 80、HumanEval 64、MT-Bench 40×2）与 2K 常规档下保证完全横向对称；全 6 项测试集（GSM8K 160、MATH-500 100、HumanEval 164、MBPP 100、MT-Bench 80×2、AlpacaEval 100）及 12K / 超大模型扩展结果归入表 6 与附录 A。</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 1　ShareDraft 训练数据量与算力口径对比。</strong>官方参照按公开 DFlash 论文标准配置（800K 样本 × 6 epoch = 4.8M 样本次数）核算。</div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">训练档位</th>
+                <th>唯一回复条数</th>
+                <th>占官方 800K</th>
+                <th>固定步数与总样本次数</th>
+                <th>占官方 4.8M</th>
+                <th>累计 Token</th>
+                <th>2×H200 端到端耗时</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="l"><strong>常规 2K 档</strong></td>
+                <td>2,048</td><td>0.26%</td><td>600 步 · 19,200 次</td><td><strong>0.40%</strong> (1/250)</td><td>~32.7M</td><td>~1.2h（纯训练 ~35m）</td>
+              </tr>
+              <tr class="sd">
+                <td class="l">放大 12K 档（27B）</td>
+                <td>11,997</td><td>1.50%</td><td>2,400 步 · 76,800 次</td><td>1.60% (1/62.5)</td><td>~130.9M</td><td>~5.6h（纯训练 ~2.4h）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p>少量数据即足够收敛，源于外围接口与中间层的分工。从头训需要用几十万条多样语料在多层非线性注意力里从零学完长尾局部接龙规律；复用中间层后，待估计的主要只剩三个线性矩阵，加上 512 条闭式 GLS 初始化已经把接口落到最优解附近，后面几千万 token 只需按目标输出分布修齐偏差即可。同预算下哪怕把从头训草稿缩成与我们一致的 582M 参数量，27B 上也只能跑到 2.53–2.82，远低于复用的 5.72–6.21。</p>
+
+      <!-- ==================== SECTION 4 ==================== -->
+      <h2 id="results"><span class="sec-no">4</span>实验结果</h2>
+
+      <p>为保证正文对比口径完全整齐，本章按四个核心维度（量化、后训练、模型规模、跨架构与跨家族）及跨草稿框架依次汇报。每张主表内部严格统一数据预算、评测子集与对照方法行数；不同预算（12K）、扩展规模（70B / 397B / 14B / 32B）、组合复用与补充基线的完整数据统一归入文末可折叠的附录 A。点击任意图表均可全屏放大查看细节。</p>
+
+      <h3 id="sec-4-1"><span class="sec-no">4.1</span>官方对照总览</h3>
+
+      <p>图 2 仅保留社区已发布官方原生草稿的 13 组代表任务，标明每组迁移的注意力类型与架构切换，并在同预算（0 步量化或 2K 样本）下对称对比 ShareDraft、同预算从头训与官方原生草稿的端到端加速比。</p>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">点击放大</span>
+          <img src="../../assets/figures/fig2_overview.svg?v=3" alt="ShareDraft vs Official Native Drafters Overview">
+        </div>
+        <figcaption><strong>图 2　ShareDraft 与官方原生草稿的对称对比总览（非思考 T = 0，SGLang + H200）。</strong>全部 13 行均具备官方原生对照，左侧逐行标明<strong>源草稿 → 目标模型</strong>及注意力/架构切换，按量化、模型规模、跨架构（MoE / 跨注意力 / 跨代 Qwen4）、跨家族与 EAGLE-3 五组区分。</figcaption>
+      </figure>
+
+      <h3 id="sec-4-2"><span class="sec-no">4.2</span>不同量化方式（0 步直接挂接）</h3>
+
+      <p>社区通常只发布 BF16 原生草稿，不单独训练量化版草稿。表 2 汇报官方 BF16 草稿 <strong>0 数据、0 步训练直接挂接</strong>到 FP8、AWQ-4bit 与 GPTQ-Int4 目标的结果（3 项测试集，TP = 1）。量化目标 0 步直挂几乎不掉接受长度，吞吐达到 2.6×–2.9× 裸跑；将 BF16 训好的跨尺寸与跨注意力接口 0 步叠加到量化目标的组合复用实验见附录表 A1。</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 2　不同量化方式：官方 BF16 草稿 0 步直接挂接实测（3 项测试集，TP = 1，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">目标模型</th>
+                <th class="l" rowspan="2">挂接方式</th>
+                <th colspan="2" class="cmid"><span>非思考 (Non-Thinking)</span></th>
+                <th colspan="2" class="cmid"><span>思考 (Thinking)</span></th>
+                <th rowspan="2">加速 / 相对 BF16 τ</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3-4B 系列<span class="grp-sub">Full Attn · 源 z-lab/Qwen3-4B-DFlash · 裸跑 253 / 247 / 248 / 243</span></td></tr>
+              <tr><td class="l ind">Qwen3-4B (BF16)</td><td class="l">官方 BF16 原生上限</td><td>5.55 / 735</td><td>4.86 / 677</td><td>3.69 / 428</td><td>3.20 / 350</td><td>2.91× (基准)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3-4B-FP8</td><td class="l">0 步直挂 BF16 草稿</td><td>5.33 / 827</td><td>4.82 / 711</td><td>3.66 / 447</td><td>3.18 / 376</td><td>2.91× (96–99%)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3-4B-AWQ-4bit</td><td class="l">0 步直挂 BF16 草稿</td><td>5.15 / 834</td><td>4.57 / 707</td><td>3.75 / 464</td><td>3.20 / 379</td><td>2.81× (93–102%)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3-4B-GPTQ-Int4</td><td class="l">0 步直挂 BF16 草稿</td><td>4.97 / 789</td><td>4.56 / 684</td><td>3.75 / 441</td><td>3.19 / 367</td><td>2.64× (90–102%)</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3.5-4B 系列<span class="grp-sub">Hybrid Linear · 源 z-lab/Qwen3.5-4B-DFlash · 裸跑 265 / 255 / 259 / 251</span></td></tr>
+              <tr><td class="l ind">Qwen3.5-4B (BF16)</td><td class="l">官方 BF16 原生上限</td><td>6.08 / 734</td><td>4.93 / 630</td><td>6.53 / 795</td><td>4.43 / 498</td><td>2.77× (基准)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3.5-4B-FP8</td><td class="l">0 步直挂 BF16 草稿</td><td>6.38 / 836</td><td>5.33 / 646</td><td>6.57 / 823</td><td>4.54 / 548</td><td>2.83× (101–108%)</td></tr>
+              <tr class="sd"><td class="l ind">Qwen3.5-4B-AWQ-4bit</td><td class="l">0 步直挂 BF16 草稿</td><td>6.00 / 823</td><td>4.69 / 638</td><td>6.54 / 830</td><td>4.46 / 551</td><td>2.64× (95–101%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="sec-4-3"><span class="sec-no">4.3</span>不同后训练版本</h3>
+
+      <p>以 <code>Qwen3-4B-DFlash-b16</code>（Full Attention）为源草稿，表 3 以完全对称的 6 组方法对比迁移至重度 RL 后训练模型 <code>Thinking-2507</code> 与新版指令模型 <code>Instruct-2507</code> 的表现（2K 数据，3 项测试集）。重度 RL 后训练让旧草稿直挂跌至 2.09，0 步闭式 GLS 先拉起 +0.71 τ（已高于 2K 从头训），再加 2K 数据只调接口达 3.60 / 373 TPS（恢复全参 97%–100%）；在 <code>Instruct-2507</code> 上不动中间层达 4.33 / 693 TPS（2.81× 裸跑），两档温度均高于同预算全参微调。</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 3　不同后训练版本迁移实测（源 <code>Qwen3-4B-DFlash</code>，Full Attn，2K 数据，3 项测试集，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">方法</th>
+                <th rowspan="2">数据</th>
+                <th colspan="2" class="cmid"><span>非思考 (Non-Thinking)</span></th>
+                <th colspan="2" class="cmid"><span>思考 (Thinking)</span></th>
+                <th rowspan="2">相对裸跑 (T = 0)</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3-4B-Thinking-2507<span class="grp-sub">重度 RL 后训练 · 混合思考 · TP = 2</span></td></tr>
+              <tr><td class="l ind">目标裸跑</td><td>0</td><td>1.00 / 202</td><td>1.00 / 197</td><td>1.00 / 231</td><td>1.00 / 228</td><td>1.00×</td></tr>
+              <tr><td class="l ind">0 步直挂旧草稿</td><td>0</td><td>2.09 / 239</td><td>1.98 / 210</td><td>2.09 / 238</td><td>2.01 / 208</td><td>1.18×</td></tr>
+              <tr><td class="l ind">0 步闭式 GLS 初始化</td><td>0</td><td>2.79 / 315</td><td>2.62 / 264</td><td>2.80 / 315</td><td>2.66 / 275</td><td>1.56×</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2K</td><td>2.28 / 246</td><td>2.17 / 213</td><td>2.28 / 247</td><td>2.15 / 213</td><td>1.22×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>2K</td><td>3.60 / 373</td><td>3.25 / 310</td><td>3.60 / 369</td><td>3.31 / 320</td><td>1.85×</td></tr>
+              <tr><td class="l ind">全参微调</td><td>2K</td><td>3.71 / 382</td><td>3.33 / 311</td><td>3.72 / 387</td><td>3.30 / 311</td><td>1.89×</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3-4B-Instruct-2507<span class="nt-tag">（No Thinking）</span><span class="grp-sub">新版指令微调 · 无思考模式 · TP = 1</span></td></tr>
+              <tr><td class="l ind">目标裸跑</td><td>0</td><td>1.00 / 247</td><td>1.00 / 246</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>1.00×</td></tr>
+              <tr><td class="l ind">0 步直挂旧草稿</td><td>0</td><td>3.27 / 600</td><td>3.18 / 554</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.43×</td></tr>
+              <tr><td class="l ind">0 步闭式 GLS 初始化</td><td>0</td><td>3.87 / 619</td><td>3.59 / 590</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.51×</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2K</td><td>2.13 / 326</td><td>2.05 / 309</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>1.32×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>2K</td><td>4.33 / 693</td><td>3.93 / 680</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.81×</td></tr>
+              <tr><td class="l ind">全参微调</td><td>2K</td><td>4.20 / 551</td><td>3.90 / 475</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.23×</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-foot">注：<code>Qwen3-4B-Instruct-2507</code> 原生不支持思考模式（<em>No Thinking</em>），思考列以 “—” 表示。</div>
+      </div>
+
+      <h3 id="sec-4-4"><span class="sec-no">4.4</span>不同模型规模与多并发吞吐</h3>
+
+      <p>表 4a 严格对齐 <strong>2K 数据、3 项测试集与全部具备官方原生对照的 4 组尺度迁移</strong>（<code>4B → 8B</code>、<code>4B → 9B</code>、反向缩维 <code>9B → 4B</code> 与 <code>4B → 27B</code>），每组包含完全一致的 4 个方法行与 4 列实测。同注意力结构下，仅用 2K 样本即可恢复官方 800K 原生吞吐的 86%–98%，且在 <code>9B</code>、<code>9B → 4B</code> 与 <code>27B</code> 上不动中间层全面高于同预算全参微调。进一步地，图 3 与表 4b、表 4c 给出 <code>Qwen3.5-27B</code> 从 0 步到 12K 的数据缩放四格明细，以及 27B 与 <code>Llama-3.3-70B</code> 在 <code>BS = 1 / 4 / 8 / 16</code> 下的多并发吞吐实测；27B 12K 全 6 项、<code>Llama-3.3-70B</code>、<code>Qwen3.5-397B-FP8</code> 与 <code>Qwen3-14B / 32B</code> 的扩展结果见附录表 A2。<span class="sidenote-ref" data-note="3">[3]</span></p>
+
+      <div id="note-3" class="sidenote-inline">
+        多并发反超的原因很直接：复用 4B 中间层（582M）的参数量只有官方 27B 原生草稿（1.6B）的约 1/3，在并发 batch 增大时草稿前向延时更低，在接受长度持平甚至反超的前提下，系统总吞吐（BS = 16）高出官方 +139 TPS。
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 4a　不同模型规模与反向缩维（同注意力类型，统一 2K 数据，3 项测试集，全部具备官方原生对照，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">方法</th>
+                <th rowspan="2">数据</th>
+                <th colspan="2" class="cmid"><span>非思考 (Non-Thinking)</span></th>
+                <th colspan="2" class="cmid"><span>思考 (Thinking)</span></th>
+                <th rowspan="2">占官方 TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3-8B<span class="grp-sub">Full Attn · 源 Qwen3-4B · TP = 1 · 裸跑 180 / 178 / 169 / 169</span></td></tr>
+              <tr><td class="l ind">官方 800K 原生</td><td>800K</td><td>5.24 / 588</td><td>4.55 / 512</td><td>3.41 / 316</td><td>3.11 / 283</td><td>100%</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2K</td><td>2.18 / 253</td><td>2.10 / 238</td><td>2.09 / 193</td><td>2.00 / 181</td><td>43%–64%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>2K</td><td>4.58 / 504</td><td>4.01 / 451</td><td>3.69 / 332</td><td>3.24 / 305</td><td>86%–108%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>2K</td><td>4.51 / 527</td><td>4.19 / 450</td><td>3.82 / 356</td><td>3.32 / 304</td><td>88%–113%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3.5-9B<span class="grp-sub">Hybrid Linear · 源 Qwen3.5-4B · TP = 1 · 裸跑 181 / 176 / 179 / 176</span></td></tr>
+              <tr><td class="l ind">官方 800K 原生</td><td>800K</td><td>6.82 / 659</td><td>6.10 / 584</td><td>6.55 / 619</td><td>4.84 / 447</td><td>100%</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2K</td><td>2.77 / 268</td><td>2.67 / 271</td><td>2.77 / 254</td><td>2.47 / 222</td><td>41%–50%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>2K</td><td>5.99 / 589</td><td>5.37 / 528</td><td>5.87 / 582</td><td>4.36 / 386</td><td>86%–94%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>2K</td><td>5.82 / 572</td><td>5.32 / 523</td><td>5.75 / 566</td><td>4.34 / 406</td><td>87%–91%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3.5-4B 反向缩维<span class="grp-sub">Hybrid Linear · 源 Qwen3.5-9B → 4B · TP = 1 · 裸跑 265 / 255 / 259 / 251</span></td></tr>
+              <tr><td class="l ind">官方原生上限</td><td>原生</td><td>6.08 / 734</td><td>4.93 / 630</td><td>6.53 / 795</td><td>4.43 / 498</td><td>100%</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2K</td><td>2.63 / 333</td><td>2.55 / 315</td><td>2.68 / 274</td><td>2.36 / 250</td><td>34%–50%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>2K</td><td>5.77 / 644</td><td>5.01 / 568</td><td>6.16 / 692</td><td>4.29 / 460</td><td>87%–92%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>2K</td><td>5.51 / 595</td><td>4.71 / 480</td><td>6.01 / 693</td><td>4.17 / 457</td><td>76%–92%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="7">Qwen3.5-27B<span class="grp-sub">Hybrid Linear · 源 Qwen3.5-4B (582M 核心) · TP = 2 · 裸跑 94 / 91 / 94 / 92</span></td></tr>
+              <tr><td class="l ind">官方 800K 原生 (1.6B)</td><td>800K</td><td>6.18 / 339</td><td>5.68 / 316</td><td>6.65 / 365</td><td>5.13 / 275</td><td>100%</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2K</td><td>2.89 / 158</td><td>2.82 / 165</td><td>2.83 / 148</td><td>2.59 / 136</td><td>41%–52%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>2K</td><td>6.21 / 319</td><td>5.72 / 311</td><td>5.89 / 320</td><td>4.55 / 242</td><td>88%–98%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>2K</td><td>5.90 / 299</td><td>5.59 / 287</td><td>5.69 / 314</td><td>4.55 / 247</td><td>86%–91%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">点击放大</span>
+          <img src="../../assets/figures/fig3_scaling_concurrency.svg?v=3" alt="Qwen3.5-27B Data Scaling and Multi-Concurrency Crossover">
+        </div>
+        <figcaption><strong>图 3　Qwen3.5-27B 数据量缩放与多并发吞吐反超。</strong>(a) 3 项测试集下，0 步闭式初始化（3.25）已高于 2K 从头训（2.89），2K 时非思考接受长度（6.21）越过官方 800K（6.18），12K 时非思考双指标超过官方（6.57 / 341 vs. 6.18 / 339）；(b) 固定 32 道 GSM8K 题的多并发实测，582M 复用核心在 BS = 1 / 8 / 16 三档反超官方 800K（BS = 16 达 3,312 vs. 3,173 TPS，+139 TPS）。</figcaption>
+      </figure>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 4b　<code>Qwen3.5-27B</code> 数据量缩放四格明细（源 <code>Qwen3.5-4B-DFlash</code>，582M 核心不动中间层，3 项测试集 TP = 2，纯 D-PACE，<code>τ / TPS</code>，对应图 3a）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">训练样本量（占官方 800K）</th>
+                <th colspan="2" class="cmid"><span>非思考 (Non-Thinking)</span></th>
+                <th colspan="2" class="cmid"><span>思考 (Thinking)</span></th>
+                <th rowspan="2">占官方 TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="l">2K 同预算从头训练（对照）</td><td>2.89 / 158</td><td>2.82 / 165</td><td>2.83 / 148</td><td>2.59 / 136</td><td>41%–52%</td></tr>
+              <tr><td class="l">0 步闭式初始化（0%）</td><td>3.25 / 185</td><td>3.24 / 180</td><td>3.01 / 171</td><td>2.64 / 139</td><td>47%–57%</td></tr>
+              <tr><td class="l">256 条（0.03%）</td><td>5.50 / 289</td><td>5.22 / 274</td><td>5.27 / 295</td><td>4.39 / 217</td><td>79%–87%</td></tr>
+              <tr><td class="l">1K 条（0.13%）</td><td>5.96 / 295</td><td>5.50 / 286</td><td>5.69 / 310</td><td>4.56 / 262</td><td>85%–95%</td></tr>
+              <tr><td class="l">2K 条（0.26%）</td><td>6.21 / 319</td><td>5.72 / 311</td><td>5.89 / 320</td><td>4.55 / 242</td><td>88%–98%</td></tr>
+              <tr><td class="l">6K 条（0.75%）</td><td>6.35 / 310</td><td>6.09 / 310</td><td>6.08 / 328</td><td>4.95 / 279</td><td>90%–101%</td></tr>
+              <tr class="sd"><td class="l">12K 条（1.50%）</td><td>6.57 / 341</td><td>5.96 / 324</td><td>6.24 / 345</td><td>4.95 / 263</td><td>95%–103%</td></tr>
+              <tr><td class="l">官方 800K 原生 (1.6B)</td><td>6.18 / 339</td><td>5.68 / 316</td><td>6.65 / 365</td><td>5.13 / 275</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 4c　多并发系统总吞吐实测（固定 32 道 GSM8K，<code>BS = 1 / 4 / 8 / 16</code>，TP = 2，<code>τ / 系统总 TPS</code>，对应图 3b）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">方法与草稿来源</th>
+                <th>BS = 1</th>
+                <th>BS = 4</th>
+                <th>BS = 8</th>
+                <th>BS = 16</th>
+                <th class="l">并发结论</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-27B · 非思考 (Non-Thinking)<span class="grp-sub">582M 复用核心 vs. 1.6B 官方 800K</span></td></tr>
+              <tr><td class="l ind">目标裸跑</td><td>1.00 / 95</td><td>1.00 / 350</td><td>1.00 / 693</td><td>1.00 / 1,297</td><td class="l">1.00× 基准</td></tr>
+              <tr><td class="l ind">官方 800K 原生 (1.6B)</td><td>6.52 / 373</td><td>6.71 / 1,361</td><td>6.65 / 2,169</td><td>6.56 / 3,173</td><td class="l">100% 官方</td></tr>
+              <tr><td class="l ind">ShareDraft · 2K (582M 核心)</td><td>6.42 / 364</td><td>5.78 / 1,078</td><td><strong>6.40 / 2,295</strong></td><td>6.33 / 3,157</td><td class="l">BS = 8 反超，BS = 16 达 99.5%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft · 12K (582M 核心)</td><td>6.82 / 382</td><td>6.82 / 1,295</td><td>6.68 / 2,290</td><td>6.69 / 3,312</td><td class="l">BS = 1 / 8 / 16 三档反超官方 (+139 TPS)</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-27B · 思考 (Thinking)<span class="grp-sub">582M 复用核心 vs. 1.6B 官方 800K</span></td></tr>
+              <tr><td class="l ind">目标裸跑</td><td>1.00 / 96</td><td>1.00 / 357</td><td>1.00 / 687</td><td>1.00 / 1,295</td><td class="l">1.00× 基准</td></tr>
+              <tr><td class="l ind">官方 800K 原生 (1.6B)</td><td>4.32 / 256</td><td>4.37 / 910</td><td>4.36 / 1,566</td><td>4.54 / 2,273</td><td class="l">100% 官方</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft · 12K (582M 核心)</td><td>3.81 / 224</td><td>3.91 / 835</td><td>3.89 / 1,452</td><td>3.85 / 1,940</td><td class="l">保持 85%–93% 官方（1.50× 裸跑）</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Llama-3.3-70B<span class="nt-tag">（No Thinking）</span><span class="grp-sub">源 Llama-8B-DFlash (2K) vs. 官方 EAGLE-3 / 独立 1B</span></td></tr>
+              <tr><td class="l ind">目标裸跑</td><td>1.00 / 42</td><td>1.00 / 153</td><td>1.00 / 308</td><td>1.00 / 522</td><td class="l">1.00× 基准</td></tr>
+              <tr><td class="l ind">官方 Llama-3.3-70B-EAGLE3</td><td>2.33 / 80</td><td>2.47 / 311</td><td>2.37 / 556</td><td>2.33 / 718</td><td class="l">官方树草稿参考</td></tr>
+              <tr><td class="l ind">独立小模型 Llama-3.2-1B-Instruct</td><td>2.62 / 76</td><td>2.62 / 262</td><td>2.62 / 481</td><td>2.62 / 842</td><td class="l">独立草稿参考</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft · 2K（不动中间层）</td><td>2.47 / 83</td><td>2.47 / 283</td><td>2.47 / 495</td><td>2.47 / 692</td><td class="l">BS = 1 领先两项基线，BS = 16 达 EAGLE-3 96%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="sec-4-5"><span class="sec-no">4.5</span>跨架构、跨注意力类型与跨模型家族</h3>
+
+      <p>我们将跨架构（全部混合思考且均具备官方原生对照，列于表 5）与跨外部模型家族（全部无思考模型，列于表 6）拆分为两张完全对称的主表。表 5 中四组迁移统一为 2K 数据、3 项测试集与相同的 4 个方法行：同注意力类型的 Dense 到 MoE（$\Delta_{\mathrm{op}} \approx 0$）不动中间层 4/4 胜全参并恢复官方 86%–95% TPS；跨注意力类型则印证了第 1.1 节对 $\Delta_{\mathrm{op}} > 0$ 的判断——只改接口已能恢复七成以上吞吐，按理论指引放开中间层微调后 4/4 进一步追近原生上限；跨代迁到新架构 <code>Qwen4-35B-A3B-FP8</code> 非思考超过官方原生 <code>DFlash-2</code> 且 3/4 胜全参。表 6 中三大外部家族仅调接口即取得 2.35×–2.82× 裸跑加速，放开中间层同样符合 $\Delta_{\mathrm{op}} > 0$ 预期带来进一步提升。</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 5　跨架构、跨注意力类型与跨代新架构（统一 2K 数据，3 项测试集，全部具备官方原生对照，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">方法</th>
+                <th colspan="2" class="cmid"><span>非思考 (Non-Thinking)</span></th>
+                <th colspan="2" class="cmid"><span>思考 (Thinking)</span></th>
+                <th rowspan="2">占官方 TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Dense → Hybrid Linear MoE<span class="grp-sub">Qwen3.5-4B → Qwen3.5-35B-A3B · TP = 1</span></td></tr>
+              <tr><td class="l ind">官方 800K 原生</td><td>6.72 / 528</td><td>5.80 / 479</td><td>6.39 / 536</td><td>4.98 / 385</td><td>100%</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.76 / 246</td><td>2.65 / 228</td><td>2.70 / 226</td><td>2.47 / 199</td><td>42%–52%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>6.03 / 483</td><td>5.34 / 414</td><td>5.70 / 482</td><td>4.66 / 367</td><td>86%–95%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>5.81 / 451</td><td>5.05 / 407</td><td>5.20 / 449</td><td>4.53 / 351</td><td>84%–91%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Full Attn → Hybrid Linear<span class="grp-sub">Qwen3-4B → Qwen3.5-4B · TP = 1</span></td></tr>
+              <tr><td class="l ind">官方原生上限</td><td>6.08 / 734</td><td>4.93 / 630</td><td>6.53 / 795</td><td>4.43 / 498</td><td>100%</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.66 / 329</td><td>2.53 / 294</td><td>2.71 / 307</td><td>2.41 / 274</td><td>39%–55%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>4.16 / 535</td><td>3.76 / 437</td><td>4.55 / 547</td><td>3.40 / 387</td><td>69%–78%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>4.48 / 531</td><td>4.22 / 522</td><td>4.69 / 569</td><td>3.55 / 423</td><td>72%–85%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Full Attn → Hybrid Linear MoE<span class="grp-sub">Qwen3-4B → Qwen3.5-35B-A3B · TP = 1</span></td></tr>
+              <tr><td class="l ind">官方 800K 原生</td><td>6.72 / 528</td><td>5.80 / 479</td><td>6.39 / 536</td><td>4.98 / 385</td><td>100%</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.73 / 247</td><td>2.64 / 239</td><td>2.66 / 235</td><td>2.44 / 199</td><td>44%–52%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>4.70 / 386</td><td>4.12 / 345</td><td>4.21 / 368</td><td>3.63 / 300</td><td>69%–78%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>4.77 / 402</td><td>4.14 / 360</td><td>4.39 / 385</td><td>3.82 / 317</td><td>72%–82%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">跨代新架构 MoE<span class="grp-sub">Qwen3.5-4B → Qwen4-35B-A3B-FP8 · TP = 1</span></td></tr>
+              <tr><td class="l ind">官方原生 DFlash-2</td><td>4.61 / 341</td><td>4.31 / 313</td><td>4.60 / 385</td><td>4.17 / 340</td><td>100%</td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.10 / 182</td><td>2.14 / 171</td><td>2.15 / 188</td><td>2.05 / 170</td><td>49%–55%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>4.86 / 356</td><td>4.48 / 301</td><td>4.00 / 292</td><td>3.45 / 272</td><td>76%–104%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>4.60 / 333</td><td>4.32 / 307</td><td>3.93 / 304</td><td>3.60 / 282</td><td>79%–98%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 6　跨模型家族与跨词表迁移（源 <code>Qwen3-4B-DFlash</code> 151K，统一 2K 数据，外部无思考模型，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">方法</th>
+                <th>T = 0 (τ / TPS)</th>
+                <th>T = 1 (τ / TPS)</th>
+                <th>相对裸跑 (T = 0)</th>
+                <th>相对全参 τ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="5">Llama-3.1-8B<span class="grp-sub">151K → 128K · Full Attn · 3 项 TP = 1</span></td></tr>
+              <tr><td class="l ind">目标裸跑</td><td>1.00 / 179</td><td>1.00 / 180</td><td>1.00×</td><td><span class="dash">—</span></td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>1.96 / 240</td><td>1.81 / 220</td><td>1.34×</td><td>49%–62%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>3.73 / 420</td><td>2.64 / 348</td><td>2.35×</td><td>90%–94%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>3.98 / 455</td><td>2.93 / 338</td><td>2.54×</td><td>100%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="5">GLM-4-32B<span class="grp-sub">151K → 151K · Full Attn · 全 6 项 TP = 2</span></td></tr>
+              <tr><td class="l ind">目标裸跑</td><td>1.00 / 75</td><td>1.00 / 75</td><td>1.00×</td><td><span class="dash">—</span></td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.00 / 112</td><td>1.93 / 105</td><td>1.49×</td><td>61%–63%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>3.23 / 177</td><td>3.03 / 162</td><td>2.36×</td><td>98%–99%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>3.30 / 183</td><td>3.06 / 170</td><td>2.44×</td><td>100%</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="5">Gemma-3-27B<span class="grp-sub">151K → 262K · Sliding Hybrid · 全 6 项 TP = 2</span></td></tr>
+              <tr><td class="l ind">目标裸跑</td><td>1.00 / 66</td><td>1.00 / 68</td><td>1.00×</td><td><span class="dash">—</span></td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.19 / 102</td><td>2.14 / 100</td><td>1.55×</td><td>49%–51%</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>4.08 / 186</td><td>3.83 / 168</td><td>2.82×</td><td>91%</td></tr>
+              <tr><td class="l ind">全参微调</td><td>4.49 / 203</td><td>4.20 / 186</td><td>3.08×</td><td>100%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="sec-4-6"><span class="sec-no">4.6</span>推广到 EAGLE-3 与 DSpark</h3>
+
+      <p>将同一套接口对齐与不动中间层移到自回归树草稿 EAGLE-3（表 7a、7b，严格对齐含官方原生的 5 个方法行）与半自回归草稿 DSpark（表 7c，3 组目标严格对齐 3 个方法行），结论一致（2K 数据，3 项测试集）。在 EAGLE-3 上，<code>Qwen3-8B</code> 四格超过官方原生（+18% 到 +24% TPS），而 <code>Llama-3.3-70B</code> 全参微调即便把中间层学习率降 12 倍到 <code>5e-5</code> 依然训崩，只改接口稳定恢复官方 82%–89% TPS。</p>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 7a　EAGLE-3 跨尺寸迁移：<code>Qwen3-8B</code>（Tree 模式，源 <code>Qwen3-4B_eagle3</code>，2K 数据，3 项，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">方法</th>
+                <th colspan="2" class="cmid"><span>非思考 (Non-Thinking)</span></th>
+                <th colspan="2" class="cmid"><span>思考 (Thinking)</span></th>
+                <th rowspan="2">占官方 TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="l">官方原生 EAGLE-3（裸跑 179/178/170/171）</td><td>2.97 / 320</td><td>2.87 / 292</td><td>3.08 / 281</td><td>2.89 / 260</td><td>100%</td></tr>
+              <tr><td class="l">同预算从头训练</td><td>2.76 / 278</td><td>2.67 / 272</td><td>2.88 / 246</td><td>2.76 / 226</td><td>87%–93%</td></tr>
+              <tr class="sd"><td class="l">ShareDraft（不动中间层）</td><td>3.59 / 389</td><td>3.41 / 361</td><td>3.73 / 332</td><td>3.46 / 308</td><td>118%–124%</td></tr>
+              <tr><td class="l">全参微调（默认 6e-4）</td><td>1.44 / 164</td><td>1.43 / 162</td><td>1.44 / 136</td><td>1.43 / 136</td><td>训崩</td></tr>
+              <tr><td class="l">差分 LR 全参（中间层 5e-5）</td><td>3.50 / 368</td><td>3.24 / 348</td><td>3.41 / 305</td><td>3.21 / 284</td><td>109%–119%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 7b　EAGLE-3 超大模型迁移：<code>Llama-3.3-70B</code>（<em>No Thinking</em>，源 <code>Llama-3.1-8B-EAGLE3</code>，2K 数据，3 项，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">方法</th>
+                <th colspan="2" class="cmid"><span>Tree 模式</span></th>
+                <th colspan="2" class="cmid"><span>Chain 模式</span></th>
+                <th rowspan="2">占官方 TPS</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="l">官方原生 EAGLE-3（裸跑 44 TPS）</td><td>4.16 / 144</td><td>4.09 / 138</td><td>2.84 / 105</td><td>2.76 / 103</td><td>100%</td></tr>
+              <tr><td class="l">同预算从头训练</td><td>1.22 / 43</td><td>1.22 / 43</td><td>1.09 / 41</td><td>1.09 / 40</td><td>30%–39%</td></tr>
+              <tr class="sd"><td class="l">ShareDraft（不动中间层）</td><td>3.47 / 118</td><td>3.38 / 117</td><td>2.48 / 90</td><td>2.45 / 88</td><td>82%–89%</td></tr>
+              <tr><td class="l">全参微调（默认 6e-4）</td><td>1.51 / 53</td><td>1.50 / 53</td><td>1.27 / 48</td><td>1.25 / 47</td><td>训崩</td></tr>
+              <tr><td class="l">差分 LR 全参（中间层 5e-5）</td><td>1.40 / 50</td><td>1.41 / 49</td><td>1.22 / 47</td><td>1.22 / 46</td><td>降 12× 仍训崩</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 7c　DSpark 跨尺寸迁移（源 <code>RadixArk/Qwen3.8-27B-DSpark</code>，2K 数据，3 项，B = 7，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">方法</th>
+                <th colspan="2" class="cmid"><span>非思考 (Non-Thinking)</span></th>
+                <th colspan="2" class="cmid"><span>思考 (Thinking)</span></th>
+                <th rowspan="2">相对裸跑 (T = 0)</th>
+              </tr>
+              <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-27B<span class="grp-sub">Hybrid Linear · 裸跑 94 TPS</span></td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.05 / 129</td><td>1.97 / 117</td><td>2.05 / 120</td><td>1.92 / 108</td><td>1.37×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>4.99 / 286</td><td>4.85 / 256</td><td>4.82 / 287</td><td>4.32 / 252</td><td>3.04× (4/4 胜全参)</td></tr>
+              <tr><td class="l ind">全参微调</td><td>4.92 / 288</td><td>4.72 / 264</td><td>4.81 / 287</td><td>4.20 / 233</td><td>3.06×</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-35B-A3B<span class="grp-sub">Hybrid Linear MoE 缩维 · 裸跑 192 TPS</span></td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.82 / 276</td><td>2.53 / 242</td><td>2.77 / 275</td><td>2.48 / 228</td><td>1.44×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>4.55 / 396</td><td>4.29 / 372</td><td>4.33 / 433</td><td>4.03 / 394</td><td>2.06× (追平全参)</td></tr>
+              <tr><td class="l ind">全参微调</td><td>4.54 / 410</td><td>4.11 / 368</td><td>4.36 / 437</td><td>4.03 / 370</td><td>2.14×</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="6">Qwen3.5-9B<span class="grp-sub">Hybrid Linear 缩维 · 裸跑 184 TPS</span></td></tr>
+              <tr><td class="l ind">同预算从头训练</td><td>2.80 / 311</td><td>2.53 / 282</td><td>2.82 / 303</td><td>2.51 / 261</td><td>1.69×</td></tr>
+              <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>4.50 / 475</td><td>4.25 / 463</td><td>4.51 / 483</td><td>3.95 / 427</td><td>2.58× (3/4 胜全参)</td></tr>
+              <tr><td class="l ind">全参微调</td><td>4.49 / 461</td><td>4.15 / 454</td><td>4.52 / 491</td><td>3.90 / 394</td><td>2.51×</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== SECTION 5 ==================== -->
+      <h2 id="ablation"><span class="sec-no">5</span>消融实验与机理验证</h2>
+
+      <h3 id="sec-5-1"><span class="sec-no">5.1</span>消融实验</h3>
+
+      <p>表 8 与图 4a 在统一 2K 预算下验证去 D-PACE 归因：完全退回原版标准交叉熵（CE）时，中间层复用与三端接口已贡献总增益的 <strong>69.6%–94.6%</strong>（12K 27B 与 397B 分别达 92.5% 与 95.2%），从头训加 D-PACE 仅多涨 0.13–0.48 τ。在 27B 2K 的 2×2 损失对照中，纯 D-PACE 均值 5.59 / 298 TPS（3.5s/step），高于标准 CE（5.21 / 290）与纯全词表 Soft-KL（5.48 / 284，6.0s/step），与 D-PACE+Soft-KL（5.61 / 292，6.2s/step）持平但速度快近两倍且兼容 FP8（四格明细见<a href="#appendix">附录表 A8a</a>）。</p>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">点击放大</span>
+          <img src="../../assets/figures/fig4_attribution_regimes.svg?v=3" alt="No-D-PACE Attribution and Regime Map">
+        </div>
+        <figcaption><strong>图 4　去 D-PACE 归因与不同机制下只改接口对比全参微调的边界。</strong>(a) 统一 2K 预算下，不加 D-PACE 的标准 CE 复用即贡献 69.6%–94.6% 总增益；(b) 8 组代表迁移按 $\Delta_{\mathrm{op}} \approx 0$（右侧青色区）与 $\Delta_{\mathrm{op}} > 0$（左侧橙色区）清晰分离。</figcaption>
+      </figure>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 8　去 D-PACE 收益拆解（统一 2K 数据，非思考 T = 0，<code>τ / TPS</code>，与图 4a 一一对应）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">目标模型</th>
+                <th>从头训 (标准 CE)</th>
+                <th>从头训 (+ D-PACE)</th>
+                <th>ShareDraft (标准 CE)</th>
+                <th>ShareDraft (+ D-PACE)</th>
+                <th>无 D-PACE 贡献占比</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="l"><strong>Llama-3.3-70B</strong></td><td>1.80 / 64</td><td>2.02 / 73</td><td><strong>3.54 / 122</strong></td><td>3.64 / 127</td><td><strong>94.6%</strong></td></tr>
+              <tr><td class="l"><strong>Qwen4-35B-A3B</strong></td><td>1.97 / 161</td><td>2.10 / 182</td><td><strong>4.59 / 308</strong></td><td>4.86 / 356</td><td><strong>90.7%</strong></td></tr>
+              <tr><td class="l"><strong>Thinking-2507</strong></td><td>2.04 / 209</td><td>2.28 / 246</td><td><strong>3.45 / 374</strong></td><td>3.60 / 373</td><td><strong>90.4%</strong></td></tr>
+              <tr><td class="l"><strong>Qwen3.5-27B</strong></td><td>2.48 / 144</td><td>2.89 / 158</td><td><strong>5.60 / 322</strong></td><td>6.21 / 319</td><td><strong>83.6%</strong></td></tr>
+              <tr><td class="l"><strong>Qwen3.5-35B-A3B</strong></td><td>2.28 / 216</td><td>2.76 / 246</td><td><strong>4.89 / 426</strong></td><td>6.03 / 483</td><td><strong>69.6%</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 9　关键组件单变量消融（3 项测试集，T = 0 非思考与思考，<code>τ / TPS</code>）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">对照设置</th>
+                <th>非思考 T = 0</th>
+                <th>思考 T = 0</th>
+                <th class="l">关键观察</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="grp-row"><td colspan="4">对齐方式与训练目标拆解<span class="grp-sub">Qwen3-4B → Thinking-2507 · 2K 数据</span></td></tr>
+              <tr><td class="l ind">单端接口 + 离线特征回归</td><td>2.06 / 216</td><td>2.06 / 207</td><td class="l">相对旧草稿直挂（2.09）无收益</td></tr>
+              <tr><td class="l ind">三端接口 + 特征回归</td><td>2.92 / 288</td><td>2.93 / 298</td><td class="l">三端接口单变量 +0.87 τ</td></tr>
+              <tr><td class="l ind">单端 fc + 目标 CE</td><td>3.30 / 321</td><td>3.31 / 316</td><td class="l">目标输出监督单变量 +1.25 τ</td></tr>
+              <tr><td class="l ind">单端 fc + 纯 D-PACE</td><td>3.41 / 351</td><td>3.43 / 350</td><td class="l">仍低于三端 −0.18 τ</td></tr>
+              <tr class="sd"><td class="l ind">三端闭式 + 纯 D-PACE（本文）</td><td>3.60 / 373</td><td>3.60 / 369</td><td class="l">三端接口与目标监督缺一不可</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="4">1 / 2 / 3 端接口消融<span class="grp-sub">Qwen3-4B → Qwen3.5-4B · 2K 数据</span></td></tr>
+              <tr><td class="l ind">随机三端接口</td><td>2.04 / 250</td><td>2.11 / 248</td><td class="l">无闭式初始化直接训崩</td></tr>
+              <tr><td class="l ind">单端 fc</td><td>3.76 / 465</td><td>4.13 / 504</td><td class="l">仅对齐上下文隐状态</td></tr>
+              <tr><td class="l ind">两端 fc + emb_proj</td><td>3.96 / 492</td><td>4.20 / 510</td><td class="l">加输入端稳定提升</td></tr>
+              <tr><td class="l ind">两端 fc + out_proj</td><td>4.06 / 506</td><td>4.25 / 520</td><td class="l">加出口端收益更显著</td></tr>
+              <tr class="sd"><td class="l ind">三端 fc + emb_proj + out_proj（本文）</td><td>4.24 / 539</td><td>4.41 / 526</td><td class="l">四格全部最优</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="4">fc 范数拉回<span class="grp-sub">Qwen3-4B → Qwen3.5-35B-A3B · 2K 数据</span></td></tr>
+              <tr><td class="l ind">不拉回 fc 范数</td><td>3.61 / 343</td><td>3.21 / 320</td><td class="l">范数膨胀阻塞 AdamW 优化</td></tr>
+              <tr class="sd"><td class="l ind">拉回至 $\|\mathrm{fc}_{\mathrm{src}}\|_F$（本文）</td><td>3.95 / 385</td><td>3.98 / 377</td><td class="l">四格全涨 +0.34 到 +0.77 τ</td></tr>
+            </tbody>
+            <tbody>
+              <tr class="grp-row"><td colspan="4">0 步出口伴随几何 · Thinking-2507 与 Qwen3.5-9B<span class="grp-sub">512 条独立校准文本 · 0 步</span></td></tr>
+              <tr><td class="l ind">4B → Thinking-2507 · 写反转置 ($H_T^\top$)</td><td>1.39 / 161</td><td>1.39 / 156</td><td class="l">写反方向直接崩掉</td></tr>
+              <tr><td class="l ind">4B → Thinking-2507 · 等权伴随 OLS</td><td>2.73 / 289</td><td>2.74 / 286</td><td class="l">正确方向立刻恢复</td></tr>
+              <tr class="sd"><td class="l ind">4B → Thinking-2507 · 词频加权伴随 GLS</td><td>2.80 / 316</td><td>2.80 / 321</td><td class="l">0 步精度与吞吐最优</td></tr>
+              <tr><td class="l ind">4B → Qwen3.5-9B · 写反转置 ($H_T^\top$)</td><td>3.48 / 356</td><td>3.00 / 289</td><td class="l">低于 GLS −0.27 / −0.39 τ</td></tr>
+              <tr><td class="l ind">4B → Qwen3.5-9B · 等权伴随 OLS</td><td>3.41 / 351</td><td>3.04 / 300</td><td class="l">受低频噪声词拖累</td></tr>
+              <tr class="sd"><td class="l ind">4B → Qwen3.5-9B · 词频加权伴随 GLS</td><td>3.75 / 375</td><td>3.39 / 329</td><td class="l">较 OLS 再涨 +0.34 / +0.35 τ</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3 id="sec-5-2"><span class="sec-no">5.2</span>机理与边界验证</h3>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">点击放大</span>
+          <img src="../../assets/figures/fig5_theory_causality.svg?v=3" alt="Gradual Core Unfreezing and Causal Verification">
+        </div>
+        <figcaption><strong>图 5　逐层放开中间层与 27B 因果对照。</strong>(a) 同一目标 <code>Qwen3.5-4B</code> 上，同注意力 <code>9B → 4B</code> 放开中间层单调下降（5.31 → 5.10），跨注意力 <code>Q3 → Q3.5-4B</code> 单调上升（3.97 → 4.24，加 LoRA-r64 至 4.12）；(b) 27B 随机核心重训相同 131M 接口仅得 1.74，而分歧步转向比从 0.27 升至 0.68。</figcaption>
+      </figure>
+
+      <p>图 5a 在同一目标 <code>Qwen3.5-4B</code> 上验证了误差拆分边界：同注意力结构下放开中间层单调掉点，跨注意力下放开中间层或叠轻量 LoRA 单调补回差距，与图 4b 跨 8 组任务的划分一致（逐层放开与 LoRA 四格明细见<a href="#appendix">附录表 A8b</a>）。图 5b 验证前两条假设：在 27B 上保持相同的 131M 接口和 600 步训练，仅把中间层换成随机权重且不动，实测接受长度跌到 1.74（102 TPS），说明接口本身无法独立完成多步续写；在 4B 与 27B 预测分歧的 291 个步骤上，只改接口即把命中 27B 比例从 23.7% 提至 58.4%（目标转向比 0.27 → 0.55 → 0.68），打乱目标隐状态首词命中率从 89.8% 跌到 4.6%，换随机中间层则直接归零。局部续写由中间层承担，方向控制由目标隐状态经外围线性接口完成。</p>
+
+      <!-- ==================== SECTION 6 ==================== -->
+      <h2 id="shared-deploy"><span class="sec-no">6</span>训练开销与多模型共享部署</h2>
+
+      <p>因为复用的中间层参数保持不变，训练期只需更新不到原生草稿 10% 的外围接口参数，权重、梯度与优化器显存较原生从头训压缩约 7 倍，单步速度提升 1.35×–1.73×（图 6a 与表 10a，完整参数构成见附录表 A5）。此外，推理端还支持<strong>单份中间层权重同时挂载多个目标模型</strong>，仅需按请求目标切换体积约 180–450 MB 的线性接口。<span class="sidenote-ref" data-note="4">[4]</span>在单核心 8 目标实测中（图 6b 与表 10b），草稿总显存从独立部署的 8,330.5 MB 降至 1,592.6 MB（节省 <strong>80.9%</strong>），GPU 常驻指针切换仅需 <strong>0.505 μs</strong>（CPU 锁页内存按需拷入仅 <strong>1.56 ms</strong>），输出与独立部署逐比特一致。</p>
+
+      <div id="note-4" class="sidenote-inline">
+        8 目标共享实测基于 1 份 962.6 MB 的 <code>Qwen3-4B-DFlash</code> 核心，覆盖 3 个 0 字节新增的量化目标 + 5 个跨尺寸/跨架构目标（共 630 MB 接口），实测校验与独立加载 8 份完整草稿逐比特一致（max abs diff = 0.0）。
+      </div>
+
+      <figure class="post-figure wide-figure">
+        <div class="figure-frame">
+          <span class="zoom-hint">点击放大</span>
+          <img src="../../assets/figures/fig6_efficiency_serving.svg?v=3" alt="Training VRAM Compression and 8-Target Shared Core Serving">
+        </div>
+        <figcaption><strong>图 6　训练显存压缩与单核心 8 目标共享部署实测。</strong>(a) 在 27B / 32B / 70B 四个大目标上，仅更新不到原生 10% 的外围接口（7.2%–9.1%）可将训练态显存压低 7.1×–8.7×，单步提速 1.35×–1.73×；(b) 单份 <code>Qwen3-4B-DFlash</code> 核心（962.6 MB）挂载 8 个目标模型，草稿总显存由 8,330.5 MB 降至 1,592.6 MB（−80.9%），GPU 常驻热切换仅 0.505 μs 且输出逐比特无损。</figcaption>
+      </figure>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 10a　单目标训练显存、单步耗时与新增接口体积实测（2×H200，纯 D-PACE）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr class="top-h">
+                <th class="l" rowspan="2">目标模型</th>
+                <th rowspan="2">可训接口（占原生）</th>
+                <th colspan="3" class="cmid"><span>训练显存 (GB)</span></th>
+                <th colspan="3" class="cmid"><span>单步耗时 (s/step)</span></th>
+                <th rowspan="2">新增体积</th>
+              </tr>
+              <tr class="sub-h">
+                <th>只改接口</th><th>全参</th><th>原生</th>
+                <th>只改接口</th><th>全参</th><th>原生</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="l"><strong>Qwen3.5-27B</strong></td><td>131.1M (9.1%)</td><td><strong>3.0</strong></td><td>10.6</td><td>21.4</td><td><strong>3.56</strong></td><td>3.74</td><td>4.79</td><td><strong>250 MB</strong></td></tr>
+              <tr><td class="l"><strong>GLM-4-32B</strong></td><td>110.1M (7.2%)</td><td><strong>2.6</strong></td><td>9.2</td><td>22.7</td><td><strong>2.42</strong></td><td>2.65</td><td>3.91</td><td><strong>210 MB</strong></td></tr>
+              <tr><td class="l"><strong>Gemma-3-27B</strong></td><td>96.3M (7.8%)</td><td><strong>2.4</strong></td><td>9.0</td><td>18.4</td><td><strong>3.11</strong></td><td>3.33</td><td>4.35</td><td><strong>184 MB</strong></td></tr>
+              <tr><td class="l"><strong>Llama-3.3-70B</strong></td><td>234.9M (9.0%)</td><td><strong>5.3</strong></td><td>17.9</td><td>38.8</td><td><strong>1.97</strong></td><td>2.21</td><td>3.40</td><td><strong>448 MB</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-block">
+        <div class="table-caption"><strong>表 10b　单核心 8 目标多模型共享部署实测（共享源核心 <code>Qwen3-4B-DFlash</code>，962.6 MB）。</strong></div>
+        <div class="table-scroll">
+          <table class="paper-table">
+            <thead>
+              <tr>
+                <th class="l">部署方式</th>
+                <th>草稿总显存</th>
+                <th>显存节省</th>
+                <th class="l">权重存储构成</th>
+                <th>目标热切换延迟</th>
+                <th>相对独立误差</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="l">独立部署 8 份草稿</td><td>8,330.5 MB</td><td>基准</td>
+                <td class="l">8 套完整草稿权重</td><td>需重载整套草稿</td><td>基准</td>
+              </tr>
+              <tr class="sd">
+                <td class="l">ShareDraft 共享部署</td><td>1,592.6 MB</td><td>−80.9%</td>
+                <td class="l wrap">1 份核心 (962.6 MB) + 3 量化 (0 MB) + 5 接口 (630 MB)</td>
+                <td>常驻 0.505 μs / 拷入 1.56 ms</td><td>逐比特一致 (0.0)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ==================== SECTION 7: RELATED WORK ==================== -->
+      <h2 id="related"><span class="sec-no">7</span>相关工作与边界</h2>
+
+      <p><strong>隐状态依赖型草稿架构与训练目标。</strong>现代投机采样从独立小模型演进到依附目标模型隐状态的轻量草稿头，代表工作包括自回归树草稿 <strong>EAGLE / EAGLE-2 / EAGLE-3</strong>（Li et al., 2024; 2025）、通过块扩散一次前向并行生成多词的 <strong>DFlash</strong>（Chen et al., 2026）、半自回归草稿 <strong>DSpark</strong>，以及针对并行草稿改进位置权重的 <strong>D-PACE</strong>（2026）。这类工作聚焦“给单个目标模型设计更强的草稿结构或训练目标”，默认每换一个新目标都要从头重训。ShareDraft 与它们完全正交：不修改草稿内部结构，而是检验这些已训好的草稿中间层能否跨目标复用，并通过闭式初始化加少量数据对齐三端线性接口，把重训开销压缩到官方 800K 配置的一小部分。</p>
+
+      <p><strong>草稿蒸馏、在线适配与跨词表投机采样。</strong><strong>DistillSpec</strong>（Zhou et al., ICLR 2024）与 <strong>Online Speculative Decoding</strong>（Liu et al., ICML 2024）利用知识蒸馏或线上日志微调独立小模型，使其贴合目标模型输出分布，但通常仍默认更新全部草稿参数且要求同词表；<strong>Universal Assisted Generation（UAG）</strong>、<strong>TLI</strong>、<strong>OmniDraft</strong> 与 <strong>TokenTiming</strong> 等跨词表工作面向独立小模型，需借助交集词表、动态时间规整或文本往返重编码对齐词表，难以达到隐状态依赖型并行草稿的加速上限。ShareDraft 面向隐状态依赖型草稿，直接复用目标模型自身的 <code>embed_tokens</code> 与 <code>lm_head</code>，在隐空间经三端线性接口完成坐标转换，无需文本重编码，也能在不动中间层的前提下跨词表（128K / 151K / 262K）与跨模型家族迁移。</p>
+
+      <p><strong>表示线性对齐与模型缝合。</strong><strong>Model Stitching</strong>（Lenc &amp; Vedaldi, CVPR 2015；Bansal et al., NeurIPS 2021）最早用线性层拼接不同网络中间层以检验表征等价性；<strong>表示线性可辨识性与 Softmax 几何</strong>（Roeder et al., ICML 2021；Park et al., ICML 2024；Bangachev et al., 2026）刻画了共享词表模型隐空间之间的线性对应及词频异方差噪声。这些工作主要聚焦分类任务或静态表征分析，ShareDraft 将其推进到多步条件生成的投机采样中，指出纯离线特征对齐会引入 $(c_S - c_T)$ 系统偏差，因此采用“词频加权伴随 GLS 闭式初始化 + 目标自生成监督微调接口”的两步流程，并用 $\Delta_{\mathrm{op}}$ 明确了“同注意力不动中间层最优、跨注意力与跨家族适度放开或叠轻量 LoRA”的适用边界。</p>
+
+      <!-- ==================== SECTION 8 ==================== -->
+      <h2 id="conclusion"><span class="sec-no">8</span>小结与局限</h2>
+
+      <p>ShareDraft 表明，在已有草稿中间层的基础上，外围接入三个经简单闭式初始化的线性接口，仅微调不到原生草稿 10% 的接口参数并配合 2K–12K 条公开开源数据生成的目标样本（对比官方 800K），就足以在跨量化、跨后训练、跨模型规模、跨架构与跨家族上普遍成立，并在 DFlash、EAGLE-3 与 DSpark 三个框架上得到一致验证；同时，$\Delta_{\mathrm{op}} + \Delta_{\mathrm{iface}}$ 误差拆分也给出了清晰的操作准则——同注意力结构下保持中间层不动即可，跨注意力或跨家族（$\Delta_{\mathrm{op}} > 0$）时按需放开部分中间层或叠加轻量 LoRA 即可进一步收敛。或许未来草稿模型并不总需要随模型迭代从头重训，借助已有核心做轻量接口微调也有机会成为一种低成本的常规适配路径；作为顺带的系统拓展，一份共享核心还可以同时挂载多个目标模型，在多模型服务中减少草稿显存占用。</p>
+
+      <p>同时，当前实验与实现也还有几处待完善的局限：</p>
+      <ul>
+        <li><strong>长思考链分布与数据配比</strong>：本文仅基于少量公开开源数据（2K–12K）做对齐，在长思考链（Thinking）等高难度分布上与官方 800K 原生草稿仍有约 5%–14% 的接受长度差距；更精细的数据筛选与配比能否进一步缩小这一差距仍有待探索。</li>
+        <li><strong>评测范围</strong>：当前评测集中在 8K 上下文内的纯文本基准，超长上下文（32K+）与图文多模态目标模型上的复用表现尚未系统覆盖。</li>
+        <li><strong>闭式初始化对源模型的依赖</strong>：闭式初始化虽仅需 512 条校准文本，但仍需临时访问源模型的词表头与前向特征；如何在完全无源模型条件下保持同等收敛稳定性值得后续继续研究。</li>
+      </ul>
+
+      <!-- ==================== APPENDIX (Collapsible, Songlin Yang + Husky'Log) ==================== -->
+      <h2 id="appendix"><span class="sec-no">A</span>附录：补充实验结果</h2>
+
+      <p>正文主表保持统一口径，以下按需展开查看扩展规模（397B / 70B / 27B-12K / 14B / 32B）、组合复用、补充基线、稳健性对照、参数明细、官方 Checkpoint 来源、各目标模型的隐状态采集层位与超参，以及 2×2 损失与逐层放开的完整四格明细。</p>
+
+      <details class="fold-card" open>
+        <summary>表 A1　量化场景下的零训练组合复用（9B→4B 与 Full→Hybrid 0 步直插 FP8 / AWQ）</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">量化目标模型</th>
+                  <th class="l" rowspan="2">0 步直插的 BF16 接口</th>
+                  <th colspan="2" class="cmid"><span>非思考</span></th>
+                  <th colspan="2" class="cmid"><span>思考</span></th>
+                  <th rowspan="2">相对裸跑</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr class="sd"><td class="l">Qwen3.5-4B-FP8</td><td class="l">BF16 训好 9B→4B</td><td>6.21 / 786</td><td>4.87 / 586</td><td>6.34 / 762</td><td>4.28 / 494</td><td>2.66×</td></tr>
+                <tr class="sd"><td class="l">Qwen3.5-4B-AWQ-4bit</td><td class="l">BF16 训好 9B→4B</td><td>5.55 / 738</td><td>4.77 / 557</td><td>6.36 / 777</td><td>4.26 / 473</td><td>2.54×</td></tr>
+                <tr class="sd"><td class="l">Qwen3.5-4B-FP8</td><td class="l">BF16 Full→Hybrid</td><td>4.33 / 604</td><td>3.65 / 417</td><td>4.58 / 621</td><td>3.44 / 439</td><td>2.05×</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>表 A2　超大规模（14B–397B）与 12K 放大档 / 全 6 项扩展测试</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">方法</th>
+                  <th rowspan="2">数据</th>
+                  <th colspan="2" class="cmid"><span>非思考</span></th>
+                  <th colspan="2" class="cmid"><span>思考</span></th>
+                  <th rowspan="2">占官方 / 裸跑</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="7">Qwen3.5-27B（12K 放大档）<span class="grp-sub">全 6 项 TP = 2 · 纯 D-PACE · 裸跑 94</span></td></tr>
+                <tr><td class="l ind">官方 800K 原生 (1.6B)</td><td>800K</td><td>5.87 / 326</td><td>5.35 / 288</td><td>6.43 / 355</td><td>5.05 / 271</td><td>100% 官方</td></tr>
+                <tr><td class="l ind">同预算从头训练</td><td>12K</td><td>4.15 / 236</td><td>3.84 / 216</td><td>4.22 / 234</td><td>3.58 / 194</td><td>66%–75%</td></tr>
+                <tr class="sd"><td class="l ind">ShareDraft（582M 核心）</td><td>12K</td><td>5.74 / 318</td><td>5.33 / 277</td><td>5.89 / 322</td><td>4.70 / 248</td><td>91%–98%</td></tr>
+                <tr><td class="l ind">全参微调</td><td>12K</td><td>5.44 / 308</td><td>5.07 / 273</td><td>5.68 / 322</td><td>4.62 / 254</td><td>91%–95%</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="7">Qwen3.5-397B-FP8<span class="grp-sub">源 4B (近 100×) · 3 项 TP = 4 · 裸跑 110</span></td></tr>
+                <tr><td class="l ind">官方 800K 原生 (2.5GB)</td><td>800K</td><td>7.80 / 289</td><td>7.66 / 315</td><td>6.64 / 312</td><td>6.25 / 279</td><td>100% 官方</td></tr>
+                <tr><td class="l ind">模型自带 NEXTN MTP</td><td>内置</td><td>3.49 / 217</td><td>3.48 / 211</td><td>3.43 / 240</td><td>3.33 / 218</td><td>67%–78%</td></tr>
+                <tr class="sd"><td class="l ind">ShareDraft（582M 核心）</td><td>2K</td><td>6.18 / 269</td><td>5.85 / 274</td><td>5.32 / 267</td><td>4.92 / 239</td><td>86%–93%</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="7">Llama-3.3-70B<span class="nt-tag">（No Thinking）</span><span class="grp-sub">源 Llama-8B · 全 6 项 TP = 2 · 裸跑 44</span></td></tr>
+                <tr><td class="l ind">同预算从头训练</td><td>2K</td><td>2.02 / 73</td><td>1.99 / 72</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>1.66× 裸跑</td></tr>
+                <tr class="sd"><td class="l ind">ShareDraft（不动中间层）</td><td>2K</td><td>3.64 / 127</td><td>3.46 / 124</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.89× 裸跑</td></tr>
+                <tr><td class="l ind">全参微调</td><td>2K</td><td>3.64 / 128</td><td>3.45 / 125</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>2.91× 裸跑</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="7">Qwen3-14B &amp; Qwen3-32B<span class="grp-sub">源 Qwen3-4B · 全 6 项 · 原版 CE · 裸跑 112 / 53</span></td></tr>
+                <tr><td class="l ind">Qwen3-14B · 从头训练</td><td>2K</td><td>2.01 / 156</td><td>1.94 / 152</td><td>1.88 / 129</td><td>1.82 / 121</td><td>1.39× 裸跑</td></tr>
+                <tr class="sd"><td class="l ind">Qwen3-14B · ShareDraft</td><td>2K</td><td>4.27 / 338</td><td>3.76 / 292</td><td>3.17 / 216</td><td>2.91 / 197</td><td>3.02× 裸跑</td></tr>
+                <tr><td class="l ind">Qwen3-14B · 全参微调</td><td>2K</td><td>4.23 / 335</td><td>3.71 / 285</td><td>3.23 / 221</td><td>2.95 / 201</td><td>2.99× 裸跑</td></tr>
+                <tr><td class="l ind">Qwen3-32B · 从头训练</td><td>2K</td><td>1.75 / 75</td><td>1.68 / 71</td><td>1.62 / 60</td><td>1.59 / 58</td><td>1.42× 裸跑</td></tr>
+                <tr class="sd"><td class="l ind">Qwen3-32B · ShareDraft</td><td>2K</td><td>4.08 / 174</td><td>3.45 / 144</td><td>2.84 / 107</td><td>2.65 / 98</td><td>3.28× 裸跑</td></tr>
+                <tr><td class="l ind">Qwen3-32B · 全参微调</td><td>2K</td><td>4.06 / 171</td><td>3.49 / 142</td><td>2.91 / 110</td><td>2.71 / 99</td><td>3.23× 裸跑</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>表 A3　补充基线与框架对照（Qwen4 NEXTN MTP / Llama-8B 官方上限 / EAGLE-3 Thinking-2507）</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">实验项与方法</th>
+                  <th colspan="2" class="cmid"><span>非思考</span></th>
+                  <th colspan="2" class="cmid"><span>思考</span></th>
+                  <th rowspan="2">说明</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="l">Qwen4-35B-A3B-FP8 · 自带 NEXTN MTP</td><td>3.21 / 270</td><td>3.07 / 261</td><td>3.09 / 296</td><td>2.89 / 265</td><td>低于 ShareDraft (4.86/356)</td></tr>
+                <tr><td class="l">Llama-3.1-8B (No Thinking) · 官方原生</td><td>4.81 / 528</td><td>3.15 / 430</td><td><span class="dash">—</span></td><td><span class="dash">—</span></td><td>ShareDraft 恢复 80%–81%</td></tr>
+                <tr><td class="l">EAGLE-3 Thinking-2507 · 从头训练</td><td>2.84 / 298</td><td>2.74 / 264</td><td>2.84 / 296</td><td>2.74 / 265</td><td>1.48× 裸跑</td></tr>
+                <tr class="sd"><td class="l">EAGLE-3 Thinking-2507 · ShareDraft</td><td>3.68 / 365</td><td>3.49 / 341</td><td>3.68 / 366</td><td>3.46 / 330</td><td>1.81× 裸跑</td></tr>
+                <tr><td class="l">EAGLE-3 Thinking-2507 · 全参微调</td><td>3.77 / 376</td><td>3.56 / 333</td><td>3.77 / 378</td><td>3.56 / 338</td><td>差仅 0.07–0.10 τ</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>表 A4　额外公平对照与稳健性检验（LoRA / 差分 LR / MLP 接口 / 3 种子 / 独立语料 DS2）</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">检验项目</th>
+                  <th class="l">目标与设置</th>
+                  <th class="l">实测结论</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="l"><strong>随机接口 + LoRA-r64</strong></td><td class="l">Thinking-2507 / 27B / Llama-70B</td><td class="l wrap">均值 1.78 / 2.12 / 1.79，无闭式初始化训崩</td></tr>
+                <tr><td class="l"><strong>闭式三端 + LoRA-r64</strong></td><td class="l">Qwen3.5-27B ($\Delta_{\mathrm{op}} \approx 0$)</td><td class="l wrap">均值 5.61，与只改接口（5.59）持平</td></tr>
+                <tr><td class="l"><strong>差分 LR 调优全参</strong></td><td class="l">27B 中间层降 6–12× (1e-4 / 5e-5)</td><td class="l wrap">均值 5.66 / 5.64，仅追平只改接口却多耗 3.5× 显存</td></tr>
+                <tr><td class="l"><strong>2 层 MLP 接口替换</strong></td><td class="l">Q3→Q3.5-4B (127.2M vs 45.9M)</td><td class="l wrap">离线 sim_tau 仅 +0.07 (4.07→4.14)，远低于放开核心 (4.39)</td></tr>
+                <tr><td class="l"><strong>3 随机种子稳定性</strong></td><td class="l">Qwen3.5-4B→9B (3 seeds × 4)</td><td class="l wrap">不动中间层 12/12 胜全参（6.01 ± 0.09 vs. 5.68 ± 0.02）</td></tr>
+                <tr><td class="l"><strong>独立语料 DS2 复现</strong></td><td class="l">OpenThoughts + CodeAlpaca</td><td class="l wrap">27B 4/4 胜全参（5.90 vs. 5.63），Q3→35B 复现 $\Delta_{\mathrm{op}} > 0$</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>表 A5　复用草稿与原生草稿参数构成明细（对应表 10a）</summary>
+        <div class="fold-body">
+          <div class="table-scroll" style="margin-top: 10px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">目标模型</th>
+                  <th>可训接口参数</th>
+                  <th>复用草稿总参（接口占比）</th>
+                  <th>原生草稿总参（接口占比）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="l"><strong>Qwen3.5-27B</strong></td><td>131.1M</td><td>713.1M (18.4%)</td><td>1.44B (9.1%)</td></tr>
+                <tr><td class="l"><strong>GLM-4-32B</strong></td><td>110.1M</td><td>614.8M (17.9%)</td><td>1.53B (7.2%)</td></tr>
+                <tr><td class="l"><strong>Gemma-3-27B</strong></td><td>96.3M</td><td>601.0M (16.0%)</td><td>1.23B (7.8%)</td></tr>
+                <tr><td class="l"><strong>Llama-3.3-70B</strong></td><td>234.9M</td><td>1.20B (19.6%)</td><td>2.60B (9.0%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>表 A6　官方 Target Model 与 Draft Model Checkpoint 来源清单</summary>
+        <div class="fold-body">
+          <p class="table-foot" style="margin: 10px 0 8px;">所有实验均基于以下公开权重，未做任何私有权重修改；每项仓库名均可直接跳转至 Hugging Face 对应页面。</p>
+          <div class="table-caption" style="margin-top: 8px;"><strong>表 A6a　目标模型（Target Models，21 个公开权重）</strong></div>
+          <div class="table-scroll" style="margin-top: 6px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">文中简称</th>
+                  <th class="l">官方 Checkpoint 来源（Hugging Face）</th>
+                  <th class="l">实验用途</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">Qwen3 系列<span class="grp-sub">Full Attention</span></td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B</code></a></td><td class="l wrap">源基座、BF16 量化对照（表 2）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-FP8</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B-FP8" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B-FP8</code></a></td><td class="l wrap">0 步 FP8 量化目标（表 2）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-AWQ</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B-AWQ" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B-AWQ</code></a></td><td class="l wrap">0 步 AWQ 4-bit 量化目标（表 2）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-GPTQ-Int4</strong></td><td class="l"><a href="https://huggingface.co/JunHowie/Qwen3-4B-GPTQ-Int4" target="_blank" rel="noopener"><code>JunHowie/Qwen3-4B-GPTQ-Int4</code></a></td><td class="l wrap">0 步 GPTQ INT4 量化目标（表 2）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-Instruct-2507</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B-Instruct-2507</code></a></td><td class="l wrap">后训练非思考目标（表 3）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-Thinking-2507</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507" target="_blank" rel="noopener"><code>Qwen/Qwen3-4B-Thinking-2507</code></a></td><td class="l wrap">后训练强思考 / EAGLE-3 目标（表 3、表 A3）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-8B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-8B" target="_blank" rel="noopener"><code>Qwen/Qwen3-8B</code></a></td><td class="l wrap">DFlash 与 EAGLE-3 扩尺寸目标（表 4、表 7a）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-14B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-14B" target="_blank" rel="noopener"><code>Qwen/Qwen3-14B</code></a></td><td class="l wrap">DFlash 扩尺寸扩展目标（表 A2）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-32B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3-32B" target="_blank" rel="noopener"><code>Qwen/Qwen3-32B</code></a></td><td class="l wrap">DFlash 扩尺寸扩展目标（表 A2）</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">Qwen3.5 系列<span class="grp-sub">Hybrid Linear Attention（GDN + Full Attn）</span></td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-4B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-4B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-4B</code></a></td><td class="l wrap">源基座、缩维与跨注意力目标（表 2、表 4、表 5）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-4B-FP8</strong></td><td class="l"><a href="https://huggingface.co/RedHatAI/Qwen3.5-4B-FP8-dynamic" target="_blank" rel="noopener"><code>RedHatAI/Qwen3.5-4B-FP8-dynamic</code></a></td><td class="l wrap">0 步 FP8 量化与组合复用目标（表 2、表 A1）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-4B-AWQ-4bit</strong></td><td class="l"><a href="https://huggingface.co/cyankiwi/Qwen3.5-4B-AWQ-4bit" target="_blank" rel="noopener"><code>cyankiwi/Qwen3.5-4B-AWQ-4bit</code></a></td><td class="l wrap">0 步 AWQ 4-bit 量化与组合复用目标（表 2、表 A1）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-9B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-9B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-9B</code></a></td><td class="l wrap">扩尺寸、缩维源基座、DSpark 目标（表 4、表 7c）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-27B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-27B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-27B</code></a></td><td class="l wrap">主扩尺寸、12K、多并发、DSpark 目标（表 4、表 7c、表 A2）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-35B-A3B</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-35B-A3B" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-35B-A3B</code></a></td><td class="l wrap">Dense→MoE、跨注意力、DSpark 目标（表 5、表 7c）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-397B-FP8</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen3.5-397B-A17B-FP8" target="_blank" rel="noopener"><code>Qwen/Qwen3.5-397B-A17B-FP8</code></a></td><td class="l wrap">近 100× 超大规模 FP8 MoE 目标（表 1、表 A2）</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">Qwen4 与外部模型家族<span class="grp-sub">跨代 MoE / Llama-3 / GLM-4 / Gemma-3</span></td></tr>
+                <tr><td class="l ind"><strong>Qwen4-35B-A3B-FP8</strong></td><td class="l"><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8" target="_blank" rel="noopener"><code>Qwen/Qwen4-35B-A3B-FP8</code></a></td><td class="l wrap">跨代新架构 MoE 目标（表 5、表 A3）</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.1-8B</strong></td><td class="l"><a href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct" target="_blank" rel="noopener"><code>meta-llama/Llama-3.1-8B-Instruct</code></a></td><td class="l wrap">跨家族目标、Llama 扩尺寸源基座（表 6、表 7b）</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.3-70B</strong></td><td class="l"><a href="https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct" target="_blank" rel="noopener"><code>meta-llama/Llama-3.3-70B-Instruct</code></a></td><td class="l wrap">DFlash 与 EAGLE-3 70B 扩尺寸目标（表 7b、表 A2）</td></tr>
+                <tr><td class="l ind"><strong>GLM-4-32B</strong></td><td class="l"><a href="https://huggingface.co/THUDM/GLM-4-32B-0414" target="_blank" rel="noopener"><code>THUDM/GLM-4-32B-0414</code></a></td><td class="l wrap">跨家族 32B 目标（表 6）</td></tr>
+                <tr><td class="l ind"><strong>Gemma-3-27B</strong></td><td class="l"><a href="https://huggingface.co/google/gemma-3-27b-it" target="_blank" rel="noopener"><code>google/gemma-3-27b-it</code></a></td><td class="l wrap">跨家族 262K 词表目标（表 6）</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-caption" style="margin-top: 18px;"><strong>表 A6b　官方草稿模型（Draft Models，15 个公开权重：复用源核心、原生上限与独立小模型对照）</strong></div>
+          <div class="table-scroll" style="margin-top: 6px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">角色</th>
+                  <th class="l">官方 Checkpoint 来源（Hugging Face）</th>
+                  <th class="l">用途</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">DFlash &amp; DFlash-2</td></tr>
+                <tr><td class="l ind">源核心 + 原生对照</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3-4B-DFlash-b16" target="_blank" rel="noopener"><code>z-lab/Qwen3-4B-DFlash-b16</code></a></td><td class="l wrap">Qwen3 量化 / 后训练 / 扩尺寸 / 跨注意力 / 跨家族源核心（兼 4B BF16 原生上限）</td></tr>
+                <tr><td class="l ind">源核心 + 原生对照</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3.5-4B-DFlash" target="_blank" rel="noopener"><code>z-lab/Qwen3.5-4B-DFlash</code></a></td><td class="l wrap">Qwen3.5 量化 / 9B / 27B / 35B-MoE / 397B / Qwen4 源核心（兼 4B BF16 原生上限）</td></tr>
+                <tr><td class="l ind">源核心 + 原生对照</td><td class="l"><a href="https://huggingface.co/modal-labs/Qwen3.5-9B-DFlash" target="_blank" rel="noopener"><code>modal-labs/Qwen3.5-9B-DFlash</code></a></td><td class="l wrap">反向缩维 <code>9B → 4B</code> 源核心（兼 9B 官方原生对照）</td></tr>
+                <tr><td class="l ind">源核心 + 原生对照</td><td class="l"><a href="https://huggingface.co/z-lab/LLaMA3.1-8B-Instruct-DFlash-UltraChat" target="_blank" rel="noopener"><code>z-lab/LLaMA3.1-8B-Instruct-DFlash-UltraChat</code></a></td><td class="l wrap"><code>Llama-8B → 70B</code> 源核心（兼 Llama-3.1-8B 官方原生对照）</td></tr>
+                <tr><td class="l ind">官方原生对照</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3-8B-DFlash-b16" target="_blank" rel="noopener"><code>z-lab/Qwen3-8B-DFlash-b16</code></a></td><td class="l wrap"><code>Qwen3-8B</code> 官方原生对照（表 4）</td></tr>
+                <tr><td class="l ind">官方原生对照</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3.5-27B-DFlash-Long" target="_blank" rel="noopener"><code>z-lab/Qwen3.5-27B-DFlash-Long</code></a></td><td class="l wrap"><code>Qwen3.5-27B</code> 官方 800K 原生对照，1.6B 参数（表 1、表 4、表 A2）</td></tr>
+                <tr><td class="l ind">官方原生对照</td><td class="l"><a href="https://huggingface.co/modal-labs/Qwen3.5-35B-A3B-DFlash" target="_blank" rel="noopener"><code>modal-labs/Qwen3.5-35B-A3B-DFlash</code></a></td><td class="l wrap"><code>Qwen3.5-35B-A3B</code> 官方原生对照（表 1、表 5）</td></tr>
+                <tr><td class="l ind">官方原生对照</td><td class="l"><a href="https://huggingface.co/z-lab/Qwen3.5-397B-A17B-DFlash" target="_blank" rel="noopener"><code>z-lab/Qwen3.5-397B-A17B-DFlash</code></a></td><td class="l wrap"><code>Qwen3.5-397B-FP8</code> 官方 800K 原生对照，2.5 GB（表 1、表 A2）</td></tr>
+                <tr><td class="l ind">官方原生对照</td><td class="l"><a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2" target="_blank" rel="noopener"><code>RadixArk/Qwen4-35B-A3B-Dflash2</code></a></td><td class="l wrap"><code>Qwen4-35B-A3B-FP8</code> 官方原生 DFlash-2 对照（表 1、表 5）</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="3">EAGLE-3 &amp; DSpark</td></tr>
+                <tr><td class="l ind">源核心（EAGLE-3）</td><td class="l"><a href="https://huggingface.co/AngelSlim/Qwen3-4B_eagle3" target="_blank" rel="noopener"><code>AngelSlim/Qwen3-4B_eagle3</code></a></td><td class="l wrap">EAGLE-3 迁 <code>Qwen3-8B</code> 与 <code>Thinking-2507</code> 源核心（表 7a、表 A3）</td></tr>
+                <tr><td class="l ind">源核心（EAGLE-3）</td><td class="l"><a href="https://huggingface.co/lmsys/sglang-EAGLE3-LLaMA3.1-Instruct-8B" target="_blank" rel="noopener"><code>lmsys/sglang-EAGLE3-LLaMA3.1-Instruct-8B</code></a></td><td class="l wrap">EAGLE-3 迁 <code>Llama-3.3-70B</code> 源核心（表 7b）</td></tr>
+                <tr><td class="l ind">官方原生（EAGLE-3）</td><td class="l"><a href="https://huggingface.co/AngelSlim/Qwen3-8B_eagle3" target="_blank" rel="noopener"><code>AngelSlim/Qwen3-8B_eagle3</code></a></td><td class="l wrap"><code>Qwen3-8B</code> EAGLE-3 官方原生对照（表 1、表 7a）</td></tr>
+                <tr><td class="l ind">官方原生（EAGLE-3）</td><td class="l"><a href="https://huggingface.co/lmsys/sglang-EAGLE3-LLaMA3.3-Instruct-70B" target="_blank" rel="noopener"><code>lmsys/sglang-EAGLE3-LLaMA3.3-Instruct-70B</code></a></td><td class="l wrap"><code>Llama-3.3-70B</code> EAGLE-3 官方原生对照（表 1、表 7b）</td></tr>
+                <tr><td class="l ind">源核心（DSpark）</td><td class="l"><a href="https://huggingface.co/RadixArk/Qwen3.8-27B-DSpark" target="_blank" rel="noopener"><code>RadixArk/Qwen3.8-27B-DSpark</code></a></td><td class="l wrap">DSpark 迁 <code>Qwen3.5-27B / 35B-A3B / 9B</code> 源核心（表 7c）</td></tr>
+                <tr><td class="l ind">独立小模型对照</td><td class="l"><a href="https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct" target="_blank" rel="noopener"><code>meta-llama/Llama-3.2-1B-Instruct</code></a></td><td class="l wrap"><code>Llama-3.3-70B</code> 多并发独立草稿参考（表 4c）</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>表 A7　各目标模型隐状态采集层位（<code>target_layer_ids</code>）与训练超参配置</summary>
+        <div class="fold-body">
+          <p class="table-foot" style="margin: 10px 0 8px;">所有 DFlash / EAGLE-3 / DSpark 迁移实验均采用统一的优化器口径（AdamW $\beta_2 = 0.95$，peak LR <code>6e-4</code>，4% warmup + cosine 衰减至 0.1×，<code>eff_bs = 32</code>，<code>max_length = 4096</code>，<code>num_anchors = 512</code>，2K 训 600 步 / 12K 训 2400 步）；下表列出各代表目标模型的精确层位与块长（与开源仓 <code>configs/presets.yaml</code> 一致）。</p>
+          <div class="table-scroll" style="margin-top: 8px;">
+            <table class="paper-table">
+              <thead>
+                <tr>
+                  <th class="l">目标模型（总层数）</th>
+                  <th class="l">复用源核心</th>
+                  <th class="l">目标采集层 ID（<code>target_layer_ids</code>）</th>
+                  <th>块长 B</th>
+                  <th class="l">对话模板 / 采样模式</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="5">DFlash（8 层采自 Qwen3.5 源 <code>1,5,9,13,17,21,25,29</code>；5 层采自 Qwen3 源 <code>1,9,17,25,33</code> 或 Llama 源 <code>1,8,15,22,29</code>）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-4B / 9B</strong> (32L)</td><td class="l">Qwen3.5-9B / 4B-DFlash</td><td class="l"><code>1,5,9,13,17,21,25,29</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-27B</strong> (64L)</td><td class="l">Qwen3.5-4B-DFlash</td><td class="l"><code>1,10,19,28,37,46,55,62</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-35B-A3B</strong> (40L)</td><td class="l">Qwen3.5-4B-DFlash</td><td class="l"><code>1,6,11,16,21,26,31,38</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-397B-FP8</strong> (60L)</td><td class="l">Qwen3.5-4B-DFlash</td><td class="l"><code>1,9,17,25,33,41,49,57</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen4-35B-A3B-FP8</strong> (40L)</td><td class="l">Qwen3.5-4B-DFlash</td><td class="l"><code>1,6,11,16,21,26,31,38</code></td><td>16</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-4B-Thinking / Instruct</strong> (36L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,9,17,25,33</code></td><td>16</td><td class="l"><code>qwen3</code> / think 或 none</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-8B / 14B / 32B</strong> (36/40/64L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,9,17,25,33</code> / 均匀 5 层</td><td>16</td><td class="l"><code>qwen3</code> / mixed 50/50</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.1-8B-Instruct</strong> (32L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,8,15,22,29</code></td><td>16</td><td class="l"><code>llama3</code> / none</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.3-70B-Instruct</strong> (80L)</td><td class="l">Llama-8B-DFlash</td><td class="l"><code>1,19,37,55,73</code></td><td>10</td><td class="l"><code>llama3</code> / none</td></tr>
+                <tr><td class="l ind"><strong>GLM-4-32B-0414</strong> (61L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,15,29,43,57</code></td><td>16</td><td class="l"><code>glm4</code> / none</td></tr>
+                <tr><td class="l ind"><strong>Gemma-3-27B-IT</strong> (62L)</td><td class="l">Qwen3-4B-DFlash-b16</td><td class="l"><code>1,15,29,43,57</code></td><td>16</td><td class="l"><code>gemma3</code> / none（$\sqrt{d_T}$ 嵌入缩放）</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="5">EAGLE-3（默认 3 层 <code>[1, L/2-1, L-4]</code>）与 DSpark（5 层均匀采样，B = 7）</td></tr>
+                <tr><td class="l ind"><strong>Qwen3-8B / Thinking-2507</strong> (36L)</td><td class="l">Qwen3-4B-EAGLE3</td><td class="l"><code>1,17,32</code></td><td>Tree (7)</td><td class="l"><code>qwen3</code> / mixed 或 think</td></tr>
+                <tr><td class="l ind"><strong>Llama-3.3-70B-Instruct</strong> (80L)</td><td class="l">Llama-8B-EAGLE3</td><td class="l"><code>1,39,76</code></td><td>Tree (7)</td><td class="l"><code>llama3</code> / none</td></tr>
+                <tr><td class="l ind"><strong>Qwen3.5-27B / 35B / 9B</strong> (DSpark)</td><td class="l">Qwen3.8-27B-DSpark</td><td class="l"><code>5,19,33,47,61</code> (27B 5L)</td><td>7</td><td class="l"><code>qwen3.5</code> / mixed 50/50</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <details class="fold-card">
+        <summary>表 A8　2×2 损失函数对照与逐层放开中间层完整四格明细（对应第 5.1 节与图 5a）</summary>
+        <div class="fold-body">
+          <div class="table-caption" style="margin-top: 10px;"><strong>表 A8a　2×2 损失函数对照（<code>Qwen3.5-4B → Qwen3.5-27B</code>，2K 数据只改接口，3 项测试集 TP = 2，<code>τ / TPS</code>）</strong></div>
+          <div class="table-scroll" style="margin-top: 6px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">训练目标</th>
+                  <th colspan="2" class="cmid"><span>非思考</span></th>
+                  <th colspan="2" class="cmid"><span>思考</span></th>
+                  <th rowspan="2">四格均值</th>
+                  <th rowspan="2">单步耗时</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="l">标准位置衰减 CE (<code>loss_type=dflash</code>)</td><td>5.60 / 322</td><td>5.13 / 288</td><td>5.58 / 308</td><td>4.54 / 244</td><td>5.21 / 290</td><td>~3.4 s</td></tr>
+                <tr><td class="l">纯全词表 Soft-KL</td><td>6.12 / 313</td><td>5.57 / 281</td><td>5.71 / 317</td><td>4.52 / 224</td><td>5.48 / 284</td><td>6.0 s</td></tr>
+                <tr class="sd"><td class="l">纯 D-PACE（本文默认，兼容 FP8）</td><td>6.21 / 319</td><td>5.72 / 311</td><td>5.89 / 320</td><td>4.55 / 242</td><td>5.59 / 298</td><td>3.5 s</td></tr>
+                <tr><td class="l">D-PACE + 全词表 Soft-KL</td><td>6.18 / 316</td><td>5.75 / 297</td><td>5.88 / 328</td><td>4.62 / 226</td><td>5.61 / 292</td><td>6.2 s</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-caption" style="margin-top: 18px;"><strong>表 A8b　同一目标 <code>Qwen3.5-4B</code> 逐层放开中间层与 LoRA 四格明细（2K 数据，3 项 TP = 1，<code>τ / TPS</code>，对应图 5a）</strong></div>
+          <div class="table-scroll" style="margin-top: 6px;">
+            <table class="paper-table">
+              <thead>
+                <tr class="top-h">
+                  <th class="l" rowspan="2">放开范围</th>
+                  <th colspan="2" class="cmid"><span>非思考</span></th>
+                  <th colspan="2" class="cmid"><span>思考</span></th>
+                  <th rowspan="2">四格均值 τ</th>
+                </tr>
+                <tr class="sub-h"><th>T = 0</th><th>T = 1</th><th>T = 0</th><th>T = 1</th></tr>
+              </thead>
+              <tbody>
+                <tr class="grp-row"><td colspan="6">同注意力迁移（$\Delta_{\mathrm{op}} \approx 0$）<span class="grp-sub">Qwen3.5-9B → Qwen3.5-4B · 放开中间层单调掉点</span></td></tr>
+                <tr class="sd"><td class="l ind">k = 0（只改三端接口）</td><td>5.77 / 644</td><td>5.01 / 568</td><td>6.16 / 692</td><td>4.29 / 460</td><td><strong>5.31</strong></td></tr>
+                <tr><td class="l ind">k = 1（+ 放开 <code>layers.0</code>）</td><td>5.65 / 669</td><td>4.90 / 572</td><td>6.01 / 673</td><td>4.29 / 477</td><td>5.21</td></tr>
+                <tr><td class="l ind">k = 2（+ 放开 <code>layers.0..1</code>）</td><td>5.51 / 657</td><td>4.81 / 573</td><td>6.08 / 694</td><td>4.29 / 469</td><td>5.17</td></tr>
+                <tr><td class="l ind">k = 3（+ 放开 <code>layers.0..2</code>）</td><td>5.52 / 646</td><td>4.72 / 547</td><td>6.10 / 686</td><td>4.26 / 458</td><td>5.15</td></tr>
+                <tr><td class="l ind">全参微调（全部 6 层）</td><td>5.51 / 595</td><td>4.71 / 480</td><td>6.01 / 693</td><td>4.17 / 457</td><td>5.10</td></tr>
+              </tbody>
+              <tbody>
+                <tr class="grp-row"><td colspan="6">跨注意力迁移（$\Delta_{\mathrm{op}} > 0$）<span class="grp-sub">Qwen3-4B (Full) → Qwen3.5-4B (Hybrid) · 放开或 LoRA 单调提升</span></td></tr>
+                <tr><td class="l ind">k = 0（只改三端接口）</td><td>4.16 / 535</td><td>3.76 / 437</td><td>4.55 / 547</td><td>3.40 / 387</td><td>3.97</td></tr>
+                <tr><td class="l ind">k = 1（+ 放开 <code>layers.0</code>）</td><td>4.42 / 568</td><td>3.89 / 501</td><td>4.66 / 568</td><td>3.43 / 407</td><td>4.10</td></tr>
+                <tr><td class="l ind">k = 2（+ 放开 <code>layers.0..1</code>）</td><td>4.32 / 661</td><td>3.87 / 497</td><td>4.58 / 569</td><td>3.47 / 420</td><td>4.06</td></tr>
+                <tr><td class="l ind">接口 + 中间层 LoRA (r = 64)</td><td>4.21 / 537</td><td>4.03 / 503</td><td>4.74 / 581</td><td>3.50 / 425</td><td>4.12</td></tr>
+                <tr><td class="l ind">k = 3（+ 放开 <code>layers.0..2</code>）</td><td>4.47 / 678</td><td>4.12 / 529</td><td>4.78 / 596</td><td>3.56 / 420</td><td>4.23</td></tr>
+                <tr class="sd"><td class="l ind">全参微调（全部 5 层）</td><td>4.48 / 531</td><td>4.22 / 522</td><td>4.69 / 569</td><td>3.55 / 423</td><td><strong>4.24</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- Compact References -->
+      <section style="margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--font-sans); font-size: 13px; line-height: 1.7; color: var(--muted);">
+        <div class="section-kicker" style="margin-bottom: 10px;">参考文献</div>
+        <ol style="margin: 0; padding-left: 20px;">
+          <li>Chen, J., Liang, Y., &amp; Liu, Z. (2026). <em>DFlash: Block Diffusion for Flash Speculative Decoding.</em> ICML 2026 (arXiv:2602.06036).</li>
+          <li>Cheng, X., Yu, X., Shao, C., et al. (2026). <em>DSpark: Confidence-Scheduled Speculative Decoding with Semi-Autoregressive Generation.</em> arXiv:2607.05147.</li>
+          <li><em>D-PACE: Dynamic Position-Aware Cross-Entropy for Parallel Speculative Drafting.</em> (2026). arXiv:2605.18810.</li>
+          <li>Li, Y., Wei, F., Zhang, C., &amp; Zhang, H. (2025). <em>EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test.</em> NeurIPS 2025 (arXiv:2503.01840).</li>
+          <li>Zhou, Y., Lyu, K., Rawat, A. S., et al. (2024). <em>DistillSpec: Improving Speculative Decoding via Knowledge Distillation.</em> ICLR 2024.</li>
+          <li>Liu, X., Hu, L., Bailis, P., et al. (2024). <em>Online Speculative Decoding.</em> ICML 2024.</li>
+          <li>Roeder, G., Metz, L., &amp; Kingma, D. P. (2021). <em>On Linear Identifiability of Learned Representations.</em> ICML 2021.</li>
+          <li>Park, K., Choe, Y. J., &amp; Veitch, V. (2024). <em>The Linear Representation Hypothesis and the Geometry of Large Language Models.</em> ICML 2024.</li>
+          <li>Lenc, K., &amp; Vedaldi, A. (2015). <em>Understanding Image Representations by Measuring Their Equivariance and Equivalence.</em> CVPR 2015.</li>
+          <li>Bansal, Y., Nakkiran, P., &amp; Barak, B. (2021). <em>Revisiting Model Stitching to Compare Neural Representations.</em> NeurIPS 2021.</li>
+        </ol>
+      </section>
+
+      <!-- Authors Attribution -->
+      <section id="authors" style="margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); font-family: var(--font-sans); line-height: 1.7;">
+        <div class="section-kicker" style="margin-bottom: 6px;">作者</div>
+        <p class="authors-list">Zhixiu Hua<sup>*</sup>, Bohan Sun<sup>*†</sup>, Yuhao Shen, Zunhai Su, Zhijin Chen</p>
+        <p class="authors-note"><sup>*</sup> 共同第一作者（Equal contribution）　<sup>†</sup> 通讯作者（Corresponding author）</p>
+      </section>
+
+      <!-- Husky'Log Style Citation Box -->
+      <section id="cite" class="cite-box">
+        <div class="cite-head">
+          <h4>引用方式</h4>
+          <button id="copy-bibtex" class="copy-btn" type="button">复制</button>
+        </div>
+        <pre id="bibtex-text">@article{sharedraft2026,
+  title   = {ShareDraft: Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces},
+  author  = {Hua, Zhixiu and Sun, Bohan and Shen, Yuhao and Su, Zunhai and Chen, Zhijin},
+  year    = {2026},
+  url     = {https://lazycat1119.github.io/posts/sharedraft/},
+  note    = {Research Blog}
+}</pre>
+      </section>
+    </article>
+
+    <!-- Right Margin Rail for Sidenotes (Husky'Log / Tufte) -->
+    <aside id="sidenote-rail" class="sidenote-rail" aria-label="Sidenotes"></aside>
+  </div>
+
+  <!-- Fullscreen Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Zoomed figure">
+    <div class="lightbox-inner">
+      <img id="lightbox-img" src="" alt="">
+      <div id="lightbox-cap" class="lightbox-cap"></div>
+    </div>
+  </div>
+
+  <button id="back-top" class="back-top" type="button" title="Back to top" aria-label="Back to top">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <footer class="site-footer">
+    <div class="visitor-panel">
+      <div class="visitor-stats-row">
+        <span class="visitor-stat">总访问量 <strong id="vercount_value_site_pv">…</strong></span>
+        <span>·</span>
+        <span class="visitor-stat">独立访客 <strong id="vercount_value_site_uv">…</strong></span>
+      </div>
+      <div id="visitor-map-slot" class="visitor-map-slot"></div>
+    </div>
+    <div class="footer-meta">
+      <span>© 2026 Brock's Blog</span>
+      <span>·</span>
+      <a href="../../index.html">全部文章</a>
+      <span>·</span>
+      <a href="https://github.com/Lazycat1119" target="_blank" rel="noopener">@Lazycat1119</a>
+      <span>·</span>
+      <a href="../../feed.xml" target="_blank" rel="noopener">RSS</a>
+    </div>
+  </footer>
+
+  <script src="../../assets/visitor-map.js?v=4"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false}); window.dispatchEvent(new Event('resize'));"></script>
+  <script src="../../assets/main.js?v=4"></script>
+</body>
+</html>
