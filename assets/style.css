@@ -55,6 +55,7 @@ html {
   scroll-padding-top: 84px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 body {
@@ -65,6 +66,7 @@ body {
   font-size: 17.5px;
   line-height: 1.76;
   transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: clip;
 }
 
 a {
@@ -82,6 +84,7 @@ a:hover { text-decoration: underline; }
   top: 0;
   z-index: 100;
   height: 58px;
+  background: var(--bg);
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -657,6 +660,11 @@ a.tag-chip:hover {
   padding: 1.5px 5px;
   border-radius: 4px;
   color: var(--ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.post-body a {
+  overflow-wrap: anywhere;
 }
 
 /* Three Hypotheses Clean Editorial Block */
@@ -683,7 +691,9 @@ a.tag-chip:hover {
 .math-display {
   margin: 22px 0;
   padding: 8px 4px;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   text-align: center;
 }
 .math-display .katex-display {
@@ -1026,9 +1036,11 @@ table.paper-table thead tr.top-h th.cmid.dom-chat span {
 
 /* Hover scanline & ShareDraft row accent */
 table.paper-table tbody tr:not(.grp-row):hover td {
+  background: var(--accent-soft);
   background: color-mix(in srgb, var(--accent-soft) 65%, transparent);
 }
 table.paper-table tbody tr.sd:hover td {
+  background: var(--bg-row-hl);
   background: color-mix(in srgb, var(--bg-row-hl) 85%, var(--accent-soft));
 }
 table.paper-table tbody tr.sd td:first-child {
@@ -1038,6 +1050,7 @@ table.paper-table tbody tr.is-na-row {
   opacity: 0.44;
 }
 table.paper-table tbody tr:not(.grp-row) td {
+  border-bottom: 1px solid var(--line);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
 }
 table.paper-table tbody tr:last-child td {
@@ -1048,9 +1061,11 @@ table.paper-table tbody tr:last-child td {
 table.paper-table td.avg-col,
 table.paper-table th.avg-col {
   border-left: 1px solid var(--line-strong);
+  background: var(--bg-subtle);
   background: color-mix(in srgb, var(--bg-subtle) 45%, transparent);
 }
 table.paper-table tbody tr.sd td.avg-col {
+  background: var(--bg-row-hl);
   background: color-mix(in srgb, var(--accent-soft) 95%, var(--bg-row-hl));
 }
 table.paper-table tbody tr.grp-row td.avg-col {
@@ -1111,6 +1126,7 @@ td.is-col-best .bm-tau,
   max-width: 74px;
   height: 2.5px;
   border-radius: 99px;
+  background: var(--line);
   background: color-mix(in srgb, var(--line) 90%, transparent);
   overflow: hidden;
   display: block;
@@ -1246,6 +1262,7 @@ table.paper-table.dense-bm .bm-bar-track {
 .bm-group-pill.active {
   color: var(--accent);
   background: var(--accent-soft);
+  border-color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   font-weight: 600;
 }
@@ -1679,16 +1696,198 @@ details.fold-card > summary:hover { color: var(--accent); }
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
+  body {
+    font-size: 16px;
+    line-height: 1.72;
+  }
+  html[lang="en"] body {
+    font-size: 16.2px;
+    line-height: 1.68;
+  }
+  .site-header {
+    height: 52px;
+  }
   .header-inner {
     padding: 0 14px;
     gap: 10px;
   }
-  .header-utils {
-    gap: 6px;
+  .site-brand {
+    font-size: 16.5px;
+    gap: 7px;
+    flex-shrink: 0;
   }
   .nav-links {
     gap: 14px;
+    font-size: 13.8px;
+  }
+  .header-utils {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .header-utils > a.icon-btn {
+    display: none;
+  }
+  .page-shell {
+    padding: 28px 16px 64px;
+  }
+  .index-hero h1 {
+    font-size: 28px;
+  }
+  .post-header-band {
+    padding: 24px 16px 20px;
+  }
+  .post-title,
+  html[lang="en"] .post-title {
+    font-size: 23px;
+    line-height: 1.32;
+  }
+  .post-subtitle {
+    font-size: 15px;
+    margin-bottom: 16px;
+  }
+  .byline-bar {
+    gap: 14px 24px;
+  }
+  .article-grid {
+    padding: 20px 16px 64px;
+  }
+  .post-body h2 {
+    font-size: 21px;
+    margin: 34px 0 12px 0;
+  }
+  .post-body h3 {
+    font-size: 18px;
+    margin: 26px 0 10px 0;
+  }
+  .post-body p,
+  .post-body > ul li {
+    text-align: left;
+    text-justify: auto;
+  }
+  .hyp-block {
+    padding: 14px 15px;
+  }
+  .hyp-block li {
+    font-size: 15px;
+    line-height: 1.68;
+  }
+  .math-display {
+    margin: 16px 0;
+    padding: 6px 2px;
+  }
+  .math-display .katex-display {
+    font-size: 0.78em;
+  }
+  .figure-frame {
+    padding: 8px;
+  }
+  .bm-card-shell {
+    padding: 8px 8px 6px;
+    border-radius: 8px;
+  }
+  .regime-bar {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .regime-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .regime-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .regime-tab,
+  .bm-ctrl-btn {
+    font-size: 11.4px;
+    padding: 4px 8px;
+  }
+  .bm-right-controls {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
+    gap: 6px;
+  }
+  table.paper-table {
+    font-size: 12px;
+  }
+  table.paper-table thead th,
+  table.paper-table tbody td {
+    padding: 5px 6px;
+  }
+  table.paper-table tbody td.ind {
+    padding-left: 12px;
+  }
+  table.paper-table tbody tr.grp-row td {
+    white-space: normal;
+    padding: 6px 8px;
+  }
+  .grp-sub {
+    display: block;
+    float: none;
+    margin-top: 2px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .bm-chart-svg-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+  .bm-chart-svg {
+    min-width: 540px;
+  }
+  .bm-chart-legend {
+    gap: 4px 10px;
+    font-size: 11.5px;
+  }
+  details.fold-card > summary {
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+  .fold-body {
+    padding: 6px 10px 14px;
+  }
+  .cite-box {
+    padding: 14px;
+  }
+  .back-top {
+    right: 14px;
+    bottom: 16px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-width: 460px) {
+  .site-brand > span:last-child {
+    display: none;
+  }
+  .header-inner {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .nav-links {
+    gap: 12px;
+    font-size: 13.4px;
+  }
+  .lang-btn {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+  .header-visit-pill {
+    height: 28px;
+    padding: 0 7px;
+    font-size: 11.5px;
+  }
+  .header-visit-pill strong {
+    font-size: 11.8px;
   }
 }
 

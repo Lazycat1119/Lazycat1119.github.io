@@ -286,7 +286,33 @@
     });
   }
 
-  // 11. Interactive Per-Benchmark Tables + Tufte Micro-Bars + SVG Grouped Bar Charts
+  // 11. Self-Hosted KaTeX Math Rendering (race-free on mobile / WeChat WebView)
+  (function initKaTeXMath() {
+    let rendered = false;
+    function runMath() {
+      if (rendered || typeof window.renderMathInElement !== "function") return;
+      rendered = true;
+      try {
+        window.renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+          ],
+          throwOnError: false,
+        });
+        window.dispatchEvent(new Event("resize"));
+      } catch (_err) {
+        rendered = false;
+      }
+    }
+    runMath();
+    if (!rendered) {
+      document.addEventListener("DOMContentLoaded", runMath);
+      window.addEventListener("load", runMath);
+    }
+  })();
+
+  // 12. Interactive Per-Benchmark Tables + Tufte Micro-Bars + SVG Grouped Bar Charts
   (function initBenchmarkVisuals() {
     const isEn = root.getAttribute("data-lang") === "en" || root.lang === "en";
     const TAU_TPS_RE = /^\s*(\d+(?:\.\d+)?)\s*\/\s*(\d[\d,]*(?:\.\d+)?)\s*$/;
