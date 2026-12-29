@@ -1,6 +1,6 @@
 /* ============================================================================
    Visitor Counter (Vercount) + Editorial Robinson World Map
-   Supports optional MapMyVisitors / ClustrMaps drop-in replacement
+   Displays total visits on a clean map beacon (with optional MapMyVisitors / ClustrMaps)
    ============================================================================ */
 (function () {
   "use strict";
@@ -29,51 +29,18 @@
     return [Number(x.toFixed(1)), Number(y.toFixed(1))];
   }
 
-  const TIMEZONE_COORDS = {
-    "Asia/Shanghai": [121.47, 31.23, "中国 · 上海", "Shanghai, CN"],
-    "Asia/Chongqing": [106.55, 29.56, "中国 · 重庆", "Chongqing, CN"],
-    "Asia/Harbin": [126.64, 45.75, "中国 · 哈尔滨", "Harbin, CN"],
-    "Asia/Urumqi": [87.62, 43.82, "中国 · 乌鲁木齐", "Urumqi, CN"],
-    "Asia/Hong_Kong": [114.17, 22.32, "中国 · 香港", "Hong Kong"],
-    "Asia/Taipei": [121.56, 25.03, "中国 · 台北", "Taipei"],
-    "Asia/Macau": [113.54, 22.20, "中国 · 澳门", "Macau"],
-    "Asia/Tokyo": [139.69, 35.69, "日本 · 东京", "Tokyo, JP"],
-    "Asia/Seoul": [126.98, 37.57, "韩国 · 首尔", "Seoul, KR"],
-    "Asia/Singapore": [103.82, 1.35, "新加坡", "Singapore"],
-    "Asia/Bangkok": [100.50, 13.76, "泰国 · 曼谷", "Bangkok, TH"],
-    "Asia/Kolkata": [77.21, 28.61, "印度 · 新德里", "India"],
-    "Asia/Dubai": [55.27, 25.20, "阿联酋 · 迪拜", "Dubai, AE"],
-    "Europe/London": [-0.13, 51.51, "英国 · 伦敦", "London, UK"],
-    "Europe/Paris": [2.35, 48.86, "法国 · 巴黎", "Paris, FR"],
-    "Europe/Berlin": [13.40, 52.52, "德国 · 柏林", "Berlin, DE"],
-    "Europe/Zurich": [8.54, 47.37, "瑞士 · 苏黎世", "Zurich, CH"],
-    "Europe/Amsterdam": [4.90, 52.37, "荷兰 · 阿姆斯特丹", "Amsterdam, NL"],
-    "Europe/Stockholm": [18.07, 59.33, "瑞典 · 斯德哥尔摩", "Stockholm, SE"],
-    "Europe/Moscow": [37.62, 55.76, "俄罗斯 · 莫斯科", "Moscow, RU"],
-    "America/Los_Angeles": [-122.42, 37.77, "美国 · 旧金山湾区", "San Francisco, US"],
-    "America/Vancouver": [-123.12, 49.28, "加拿大 · 温哥华", "Vancouver, CA"],
-    "America/Denver": [-104.99, 39.74, "美国 · 丹佛", "Denver, US"],
-    "America/Chicago": [-87.63, 41.88, "美国 · 芝加哥", "Chicago, US"],
-    "America/New_York": [-74.01, 40.71, "美国 · 纽约", "New York, US"],
-    "America/Toronto": [-79.38, 43.65, "加拿大 · 多伦多", "Toronto, CA"],
-    "America/Sao_Paulo": [-46.63, -23.55, "巴西 · 圣保罗", "Sao Paulo, BR"],
-    "Australia/Sydney": [151.21, -33.87, "澳大利亚 · 悉尼", "Sydney, AU"],
-    "Australia/Melbourne": [144.96, -37.81, "澳大利亚 · 墨尔本", "Melbourne, AU"],
-    "Pacific/Auckland": [174.76, -36.85, "新西兰 · 奥克兰", "Auckland, NZ"],
-  };
-
   const AMBIENT_HUBS = [
-    [116.40, 39.90],
-    [121.47, 31.23],
-    [114.17, 22.32],
-    [103.82, 1.35],
-    [139.69, 35.69],
     [-122.42, 37.77],
     [-74.01, 40.71],
     [-0.13, 51.51],
     [8.54, 47.37],
+    [103.82, 1.35],
+    [139.69, 35.69],
     [151.21, -33.87],
   ];
+
+  // Subtle focal dot in East Asia (clean visual balance, no IP/location text shown)
+  const FOCAL_COORD = [114.0, 32.0];
 
   const isLocal =
     window.location.hostname === "127.0.0.1" ||
@@ -85,24 +52,6 @@
       document.documentElement.lang === "en"
       ? "en"
       : "zh";
-  }
-
-  function detectVisitorLocation() {
-    let tz = "";
-    try {
-      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    } catch (_e) {
-      tz = "";
-    }
-    if (TIMEZONE_COORDS[tz]) {
-      const [lon, lat, labelZh, labelEn] = TIMEZONE_COORDS[tz];
-      return { lon, lat, labelZh, labelEn };
-    }
-    if (tz.startsWith("Asia/")) return { lon: 116.4, lat: 39.9, labelZh: "亚太地区", labelEn: "Asia-Pacific" };
-    if (tz.startsWith("Europe/")) return { lon: 8.5, lat: 49.0, labelZh: "欧洲地区", labelEn: "Europe" };
-    if (tz.startsWith("America/")) return { lon: -98.0, lat: 39.5, labelZh: "北美地区", labelEn: "Americas" };
-    if (tz.startsWith("Australia/") || tz.startsWith("Pacific/")) return { lon: 149.1, lat: -33.8, labelZh: "大洋洲", labelEn: "Oceania" };
-    return { lon: 116.4, lat: 39.9, labelZh: "全球读者", labelEn: "Global Reader" };
   }
 
   function updateLocalCounterText() {
@@ -140,38 +89,44 @@
       return;
     }
 
-    const lang = getLang();
-    const loc = detectVisitorLocation();
-    const [vx, vy] = projectRobinson(loc.lon, loc.lat);
+    const [vx, vy] = projectRobinson(FOCAL_COORD[0], FOCAL_COORD[1]);
+    const leftPct = ((vx / 840) * 100).toFixed(2);
+    const topPct = ((vy / 390) * 100).toFixed(2);
 
     const hubDots = AMBIENT_HUBS.map(([lon, lat]) => {
       const [hx, hy] = projectRobinson(lon, lat);
       return `<circle cx="${hx}" cy="${hy}" r="2.2" class="map-hub-dot"/>`;
     }).join("");
 
-    const leftCaption = lang === "en" ? "Global Readership" : "全球访客分布";
-    const rightCaption = lang === "en" ? `Your region · ${loc.labelEn}` : `当前访客 · ${loc.labelZh}`;
-
     slot.innerHTML = `
       <div class="visitor-map-card">
-        <svg class="visitor-world-svg" viewBox="0 0 840 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${leftCaption}">
-          <path d="${WORLD_OUTLINE_D}" class="map-ocean"/>
-          <path d="${WORLD_GRATICULE_D}" class="map-graticule"/>
-          <path d="${WORLD_LAND_D}" class="map-land"/>
-          <path d="${WORLD_OUTLINE_D}" class="map-outline"/>
-          <g aria-hidden="true">
-            ${hubDots}
-            <circle cx="${vx}" cy="${vy}" r="12" class="map-beacon-ring"/>
-            <circle cx="${vx}" cy="${vy}" r="6.5" class="map-beacon-halo"/>
-            <circle cx="${vx}" cy="${vy}" r="3.4" class="map-beacon-core"/>
-          </g>
-        </svg>
-        <div class="visitor-map-caption">
-          <span>${leftCaption}</span>
-          <span class="visitor-map-region"><span class="visitor-live-dot" aria-hidden="true"></span>${rightCaption}</span>
+        <div class="visitor-map-stage">
+          <svg class="visitor-world-svg" viewBox="0 0 840 390" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="World visitor map">
+            <path d="${WORLD_OUTLINE_D}" class="map-ocean"/>
+            <path d="${WORLD_GRATICULE_D}" class="map-graticule"/>
+            <path d="${WORLD_LAND_D}" class="map-land"/>
+            <path d="${WORLD_OUTLINE_D}" class="map-outline"/>
+            <g aria-hidden="true">
+              ${hubDots}
+              <circle cx="${vx}" cy="${vy}" r="13" class="map-beacon-ring"/>
+              <circle cx="${vx}" cy="${vy}" r="7" class="map-beacon-halo"/>
+              <circle cx="${vx}" cy="${vy}" r="3.6" class="map-beacon-core"/>
+            </g>
+          </svg>
+          <div class="map-count-pill" style="left: ${leftPct}%; top: ${topPct}%;"></div>
         </div>
       </div>
     `;
+
+    // Move the live Vercount total-visits stat right onto the map beacon pill
+    const panel = slot.closest(".visitor-panel");
+    const statsRow = panel ? panel.querySelector(".visitor-stats-row") : null;
+    const statEl = statsRow ? statsRow.querySelector(".visitor-stat") : null;
+    const pill = slot.querySelector(".map-count-pill");
+    if (statEl && pill) {
+      pill.appendChild(statEl);
+      statsRow.style.display = "none";
+    }
   }
 
   function init() {
@@ -181,7 +136,6 @@
 
   window.addEventListener("blog-lang-change", () => {
     updateLocalCounterText();
-    if (!VISITOR_MAP_CONFIG.scriptSrc) mountVisitorMap();
   });
 
   if (document.readyState === "loading") {
