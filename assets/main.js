@@ -639,7 +639,7 @@
       const W = 880;
       const H = 300;
       const padL = useTps ? 58 : 48;
-      const padR = 20;
+      const padR = bareRef != null && bareRef > 0 ? 64 : 20;
       const padT = 28;
       const padB = 46;
       const plotW = W - padL - padR;
@@ -706,13 +706,13 @@
       if (bareRef != null && bareRef > 0) {
         const by = yOf(bareRef);
         const refLabel = useTps
-          ? `${isEn ? "Bare" : "裸跑"} ~${Math.round(bareRef)}`
+          ? `${isEn ? "Bare" : "裸跑"} ${Math.round(bareRef)}`
           : `${isEn ? "Bare" : "裸跑"} 1.00`;
         svgParts.push(
           `<line x1="${padL}" y1="${by.toFixed(1)}" x2="${W - padR}" y2="${by.toFixed(1)}" stroke="${mutedColor}" stroke-width="1.1" stroke-dasharray="4 3" opacity="0.72"/>`
         );
         svgParts.push(
-          `<text x="${W - padR - 2}" y="${(by - 4).toFixed(1)}" text-anchor="end" fill="${mutedColor}" font-family="JetBrains Mono, monospace" font-size="10">${escXml(refLabel)}</text>`
+          `<text x="${W - padR + 6}" y="${(by + 3.5).toFixed(1)}" text-anchor="start" fill="${mutedColor}" font-family="JetBrains Mono, monospace" font-size="10">${escXml(refLabel)}</text>`
         );
       }
 

@@ -1156,20 +1156,20 @@ tr.is-fullft .bm-bar-fill {
 
 /* Compact two-line stack for dense 6-benchmark tables so all 9-10 cols fit without clipping */
 table.paper-table.dense-bm {
-  font-size: 12.2px;
+  font-size: 12px;
 }
 table.paper-table.dense-bm thead th,
 table.paper-table.dense-bm tbody td {
-  padding: 5.5px 5px;
+  padding: 5px 3.5px;
 }
 table.paper-table.dense-bm thead tr.sub-h th {
-  font-size: 11.4px;
+  font-size: 11.2px;
 }
 table.paper-table.dense-bm tbody td.ind {
-  padding-left: 12px;
+  padding-left: 10px;
 }
 table.paper-table.dense-bm .bm-cell {
-  min-width: 52px;
+  min-width: 42px;
   gap: 2.5px;
 }
 [data-bm-table][data-metric="both"] table.paper-table.dense-bm .bm-vals {
@@ -1181,14 +1181,14 @@ table.paper-table.dense-bm .bm-cell {
   display: none;
 }
 [data-bm-table][data-metric="both"] table.paper-table.dense-bm .bm-tau {
-  font-size: 12.2px;
+  font-size: 12px;
 }
 [data-bm-table][data-metric="both"] table.paper-table.dense-bm .bm-tps {
-  font-size: 10.3px;
+  font-size: 10.2px;
   opacity: 0.85;
 }
 table.paper-table.dense-bm .bm-bar-track {
-  max-width: 54px;
+  max-width: 44px;
 }
 
 /* Ratio / speedup badge on ShareDraft rows */
