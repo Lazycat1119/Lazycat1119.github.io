@@ -1175,11 +1175,12 @@ details.fold-card > summary:hover { color: var(--accent); }
 }
 
 .visitor-panel {
-  max-width: 420px;
-  margin: 0 auto 22px;
-  padding: 14px 16px 12px;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto 26px;
+  padding: 18px 22px 16px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--bg-subtle);
 }
 
@@ -1190,31 +1191,40 @@ details.fold-card > summary:hover { color: var(--accent); }
   align-items: center;
   gap: 8px 14px;
   font-family: var(--font-sans);
-  font-size: 12.5px;
+  font-size: 13.5px;
   color: var(--muted);
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .visitor-stat {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
 }
 
 .visitor-stat strong {
   font-family: var(--font-mono);
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--ink);
+}
+
+.visitor-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .visitor-map-slot {
   width: 100%;
-  max-width: 310px;
+  max-width: 676px;
   margin: 0 auto;
   overflow: hidden;
-  border-radius: 8px;
-  min-height: 110px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1223,43 +1233,118 @@ details.fold-card > summary:hover { color: var(--accent); }
 .visitor-map-slot.is-live {
   background: var(--bg);
   border: 1px solid var(--line);
-  padding: 6px;
+  padding: 10px;
+  min-height: 220px;
+}
+
+.visitor-map-slot.is-live iframe,
+.visitor-map-slot.is-live canvas,
+.visitor-map-slot.is-live img {
+  max-width: 100% !important;
+  height: auto !important;
 }
 
 [data-theme="dark"] .visitor-map-slot.is-live {
   filter: brightness(0.92) contrast(1.04);
 }
 
-.visitor-map-placeholder {
+.visitor-map-card {
   width: 100%;
-  padding: 8px 10px 6px;
-  border: 1px dashed var(--line-strong);
-  border-radius: 8px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
   background: var(--bg);
-  color: var(--ink);
 }
 
-.visitor-map-placeholder svg {
+.visitor-world-svg {
   width: 100%;
-  max-width: 260px;
   height: auto;
   display: block;
-  margin: 0 auto 4px;
 }
 
-.visitor-map-hint {
+.visitor-world-svg .map-ocean {
+  fill: var(--accent-soft);
+  opacity: 0.42;
+}
+
+.visitor-world-svg .map-graticule {
+  stroke: var(--line);
+  stroke-width: 0.7;
+  fill: none;
+}
+
+.visitor-world-svg .map-outline {
+  stroke: var(--line-strong);
+  stroke-width: 0.85;
+  fill: none;
+  opacity: 0.65;
+}
+
+.visitor-world-svg .map-land {
+  fill: color-mix(in srgb, var(--ink) 13%, var(--bg));
+  stroke: color-mix(in srgb, var(--ink) 26%, transparent);
+  stroke-width: 0.65;
+  stroke-linejoin: round;
+}
+
+[data-theme="dark"] .visitor-world-svg .map-ocean {
+  opacity: 0.28;
+}
+
+[data-theme="dark"] .visitor-world-svg .map-land {
+  fill: color-mix(in srgb, var(--ink) 18%, var(--bg));
+  stroke: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+
+.visitor-world-svg .map-hub-dot {
+  fill: var(--accent);
+  opacity: 0.42;
+}
+
+.visitor-world-svg .map-beacon-core {
+  fill: var(--accent);
+}
+
+.visitor-world-svg .map-beacon-halo {
+  fill: var(--accent);
+  opacity: 0.24;
+}
+
+.visitor-world-svg .map-beacon-ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  opacity: 0.55;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: visitor-map-pulse 2.6s ease-out infinite;
+}
+
+@keyframes visitor-map-pulse {
+  0% { transform: scale(0.55); opacity: 0.75; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+.visitor-map-caption {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-sans);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
-  line-height: 1.5;
 }
 
-.visitor-map-hint code {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  background: var(--bg-code);
-  padding: 1px 4px;
-  border-radius: 3px;
+.visitor-map-region {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-weight: 500;
 }
 
 .footer-meta {
