@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Brock's Blog</title>
+    <link>https://lazycat1119.github.io/</link>
+    <description>Sharing interesting ideas and research.</description>
+    <language>zh-CN</language>
+    <atom:link href="https://lazycat1119.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>ShareDraft：大模型的草稿模型，需要每次都从头训吗？</title>
+      <link>https://lazycat1119.github.io/posts/sharedraft/</link>
+      <guid>https://lazycat1119.github.io/posts/sharedraft/</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0800</pubDate>
+      <description>围绕草稿模型的跨目标复用展开：复用一份已有 4B 草稿的中间层，在外围接入三个经简单闭式初始化的线性接口，只微调不到原生草稿 10% 的接口参数、用 2K–12K 条目标自生成样本（对比官方 800K），就能在不同量化、后训练版本、参数规模乃至跨架构、跨模型家族和多种草稿框架上普遍成立，恢复接近原生草稿的加速。</description>
+    </item>
+  </channel>
+</rss>

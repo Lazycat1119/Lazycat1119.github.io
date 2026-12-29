@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 · Brock's Blog</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <script>
+    (function(){
+      var t=localStorage.getItem('blog-theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+      var l=localStorage.getItem('blog-lang')||'zh';
+      document.documentElement.setAttribute('data-lang',l);
+      document.documentElement.lang=(l==='en'?'en':'zh-CN');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css?v=6">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="/index.html">
+        <span class="brand-mark">B</span>
+        <span>Brock's Blog</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/index.html"><span class="i18n-zh">文章</span><span class="i18n-en">Posts</span></a>
+        <a href="/archive.html"><span class="i18n-zh">归档</span><span class="i18n-en">Archive</span></a>
+        <a href="/about.html"><span class="i18n-zh">关于</span><span class="i18n-en">About</span></a>
+      </nav>
+      <div class="header-utils">
+        <button id="lang-toggle" class="lang-btn" type="button" title="Switch language">EN</button>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="not-found-box">
+      <div class="not-found-code">404</div>
+      <p class="i18n-zh" style="color: var(--muted); margin-bottom: 20px;">页面不存在。</p>
+      <p class="i18n-en" style="color: var(--muted); margin-bottom: 20px;">Page not found.</p>
+      <a class="action-pill" href="/index.html"><span class="i18n-zh">返回文章列表 →</span><span class="i18n-en">Back to Posts →</span></a>
+    </div>
+  </main>
+
+  <script src="/assets/main.js?v=4"></script>
+</body>
+</html>

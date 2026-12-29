@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Archive · Brock's Blog</title>
+  <meta name="description" content="Chronological archive of all essays on Brock's Blog.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="alternate" type="application/rss+xml" title="Brock's Blog RSS" href="feed.xml">
+  <script>
+    (function(){
+      var t=localStorage.getItem('blog-theme'); if(t==='dark'||t==='light') document.documentElement.setAttribute('data-theme',t);
+      var q=new URLSearchParams(location.search).get('lang');
+      var l=(q==='en'||q==='zh')?q:(localStorage.getItem('blog-lang')||'zh');
+      document.documentElement.setAttribute('data-lang',l);
+      document.documentElement.lang=(l==='en'?'en':'zh-CN');
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css?v=6">
+</head>
+<body data-title-zh="归档 · Brock's Blog" data-title-en="Archive · Brock's Blog">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="index.html">
+        <span class="brand-mark">B</span>
+        <span>Brock's Blog</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html"><span class="i18n-zh">文章</span><span class="i18n-en">Posts</span></a>
+        <a href="archive.html" class="active"><span class="i18n-zh">归档</span><span class="i18n-en">Archive</span></a>
+        <a href="about.html"><span class="i18n-zh">关于</span><span class="i18n-en">About</span></a>
+      </nav>
+      <div class="header-utils">
+        <a class="icon-btn" href="https://github.com/Lazycat1119" target="_blank" rel="noopener" title="GitHub (@Lazycat1119)" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.98 10.98 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.7 5.39-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </a>
+        <a class="icon-btn" href="feed.xml" target="_blank" rel="noopener" title="RSS Feed" aria-label="RSS Feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.2" fill="currentColor"/></svg>
+        </a>
+        <button id="lang-toggle" class="lang-btn" type="button" title="Switch language">EN</button>
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle theme"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="index-hero">
+      <h1><span class="i18n-zh">归档</span><span class="i18n-en">Archive</span></h1>
+      <p class="i18n-zh"><!-- ARCHIVE_DESC_ZH_START -->按时间排列。<!-- ARCHIVE_DESC_ZH_END --></p>
+      <p class="i18n-en"><!-- ARCHIVE_DESC_EN_START -->Arranged by date.<!-- ARCHIVE_DESC_EN_END --></p>
+      <div class="search-wrap">
+        <input id="archive-search" class="search-input" type="search"
+               placeholder="筛选标题或关键词…"
+               data-placeholder-zh="筛选标题或关键词…"
+               data-placeholder-en="Filter by title or keyword..."
+               aria-label="Search posts">
+      </div>
+    </section>
+
+    <!-- ARCHIVE_LIST_START -->
+    <section class="archive-year-block">
+      <h2 class="archive-year-title">2026</h2>
+      <ul class="archive-list">
+        <li data-search="ShareDraft 大模型的草稿模型 需要每次都从头训吗 Adapting a Shared Drafting Core Heterogeneous Target LLMs Linear Interfaces">
+          <span>
+            <a href="posts/sharedraft/index.html" data-href-zh="posts/sharedraft/index.html" data-href-en="posts/sharedraft/en/index.html">
+              <span class="i18n-zh">ShareDraft：大模型的草稿模型，需要每次都从头训吗？</span>
+              <span class="i18n-en">ShareDraft: Adapting a Shared Drafting Core to Heterogeneous Target LLMs via Linear Interfaces</span>
+            </a>
+          </span>
+          <span class="archive-date">2026-12-28</span>
+        </li>
+      </ul>
+    </section>
+    <!-- ARCHIVE_LIST_END -->
+  </main>
+
+  <footer class="site-footer">
+    <div class="visitor-panel">
+      <div class="visitor-stats-row">
+        <span class="visitor-stat"><span class="i18n-zh">总访问量</span><span class="i18n-en">Visits</span> <strong id="vercount_value_site_pv">…</strong></span>
+        <span>·</span>
+        <span class="visitor-stat"><span class="i18n-zh">独立访客</span><span class="i18n-en">Visitors</span> <strong id="vercount_value_site_uv">…</strong></span>
+      </div>
+      <div id="visitor-map-slot" class="visitor-map-slot"></div>
+    </div>
+    <div class="footer-meta">
+      <span>© 2026 Brock's Blog</span>
+      <span>·</span>
+      <a href="https://github.com/Lazycat1119" target="_blank" rel="noopener">@Lazycat1119</a>
+      <span>·</span>
+      <a href="index.html"><span class="i18n-zh">文章</span><span class="i18n-en">Posts</span></a>
+      <span>·</span>
+      <a href="feed.xml" target="_blank" rel="noopener">RSS</a>
+    </div>
+  </footer>
+
+  <script src="assets/visitor-map.js?v=4"></script>
+  <script src="assets/main.js?v=4"></script>
+</body>
+</html>
